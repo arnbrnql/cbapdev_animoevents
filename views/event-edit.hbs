@@ -26,6 +26,7 @@
         {{/if}}
 
         <form method="POST" action="/events/{{event._id}}/edit">
+          {{> csrf-field}}
           <input type="hidden" name="revision" value="{{revision}}" />
           <div class="row g-3 mb-4">
             <div class="col-md-8">
@@ -153,6 +154,7 @@
                 name="isPublic"
                 value="true"
                 id="edit-audience-public"
+                required
                 {{#if audience.isPublic}}checked{{/if}}
               />
               <label class="form-check-label fw-semibold" for="edit-audience-public">
@@ -166,6 +168,7 @@
                 name="isPublic"
                 value="false"
                 id="edit-audience-targeted"
+                required
                 {{#unless audience.isPublic}}checked{{/unless}}
               />
               <label class="form-check-label fw-semibold" for="edit-audience-targeted">
@@ -352,6 +355,7 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Keep Event</button>
         <form method="POST" action="/events/{{event._id}}/delete" class="d-inline">
+          {{> csrf-field}}
           <button type="submit" class="btn btn-sm btn-danger">{{> ui-icon name="trash"}} Delete Event Permanently</button>
         </form>
       </div>

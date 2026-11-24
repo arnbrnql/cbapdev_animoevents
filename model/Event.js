@@ -159,6 +159,10 @@ const eventSchema = new mongoose.Schema({
     required: true,
     min: 5,
     max: 5000,
+    validate: {
+      validator: Number.isInteger,
+      message: "Maximum capacity must be a whole number.",
+    },
   },
   attendees: [
     {

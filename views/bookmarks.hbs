@@ -58,6 +58,7 @@
 
           {{#if editing}}
             <form method="POST" action="/bookmarks/{{_id}}/edit" class="mb-3">
+              {{> csrf-field}}
               <label for="bookmark-note-{{_id}}" class="form-label small fw-semibold">
                 Personal note <span class="text-muted fw-normal">(optional, max 250 characters)</span>
               </label>
@@ -100,6 +101,7 @@
           {{/if}}
 
           <form method="POST" action="/bookmarks/{{_id}}/delete">
+            {{> csrf-field}}
             <button type="submit" class="btn btn-sm btn-outline-danger">{{> ui-icon name="trash"}} Remove Bookmark</button>
           </form>
         </article>

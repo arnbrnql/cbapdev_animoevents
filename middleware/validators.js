@@ -2,12 +2,14 @@
  * Server-Side Request Validation Chains (middleware/validators.js)
  * Uses express-validator to validate and sanitize incoming form payloads.
  */
-const { body, query, validationResult } = require("express-validator");
+const { body, validationResult } = require("express-validator");
 const {
   ACADEMIC_LEVELS,
   COLLEGE_CODES,
   ALL_DEPARTMENT_CODES,
   CAMPUSES,
+  MAX_PASSWORD_BYTES,
+  PROFILE_AVATAR_PATTERN,
   EVENT_CATEGORIES,
   EVENT_STATUSES,
   MIN_EVENT_DATE,
@@ -38,8 +40,6 @@ function institutionalEmail(field) {
     .withMessage("Please enter a valid @dlsu.edu.ph email address.");
 }
 
-const emailAvailabilityValidation = institutionalEmail(query("email"));
-
 function hasTextLength(value, min, max) {
   return typeof value === "string" && value.length >= min && value.length <= max;
 }
@@ -49,8 +49,8 @@ function passwordValidation() {
     .custom(value => typeof value === "string" && value.length >= 8)
     .withMessage("Password must be at least 8 characters.")
     .bail()
-    .custom(value => Buffer.byteLength(value, "utf8") <= 72)
-    .withMessage("Password must be at most 72 bytes.");
+    .custom(value => Buffer.byteLength(value, "utf8") <= MAX_PASSWORD_BYTES)
+    .withMessage(`Password must be at most ${MAX_PASSWORD_BYTES} bytes.`);
 }
 
 const loginValidation = [
@@ -126,6 +126,15 @@ const profileEditValidation = [
     .trim()
     .custom(value => hasTextLength(value, 2, 100))
     .withMessage("Display name must be between 2 and 100 characters."),
+  body("profilePic")
+    .optional()
+    .isString()
+    .withMessage("Choose one of the available profile avatars.")
+    .bail()
+    .trim()
+    .customSanitizer(value => value.replace(/^\.\//, "/"))
+    .matches(PROFILE_AVATAR_PATTERN)
+    .withMessage("Choose one of the available profile avatars."),
   body("college")
     .isString()
     .bail()
@@ -268,9 +277,17 @@ const bookmarkNoteValidation = [
     .withMessage("Personal note cannot exceed 250 characters."),
 ];
 
+const bookmarkEventValidation = [
+  body("eventId")
+    .isString()
+    .withMessage("Choose a valid event for this bookmark.")
+    .bail()
+    .isMongoId()
+    .withMessage("Choose a valid event for this bookmark."),
+];
+
 module.exports = {
   extractValidationErrors,
-  emailAvailabilityValidation,
   loginValidation,
   registerValidation,
   profileEditValidation,
@@ -278,4 +295,5 @@ module.exports = {
   eventEditValidation,
   threadUpdateValidation,
   bookmarkNoteValidation,
+  bookmarkEventValidation,
 };

@@ -6,16 +6,21 @@
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "seed": "node model/seed.js"
+    "seed": "node model/seed.js",
+    "seed:hosted": "node model/seed.js --hosted"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "bootstrap": "5.3.3",
+    "connect-mongo": "6.0.0",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "express-handlebars": "^9.0.6",
     "express-session": "^1.18.1",
     "express-validator": "^7.2.1",
     "mongoose": "^8.8.1"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

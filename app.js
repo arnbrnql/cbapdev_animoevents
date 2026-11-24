@@ -5,11 +5,14 @@ const { randomBytes } = require("crypto");
 const express = require("express");
 const session = require("express-session");
 const { engine } = require("express-handlebars");
+const { MongoStore } = require("connect-mongo");
+const mongoose = require("mongoose");
 
 const { connectDB, isLocalDemoDatabase } = require("./model/db");
 const User = require("./model/User");
 const Bookmark = require("./model/Bookmark");
 const { loadCurrentUser, serializeMutations } = require("./middleware/auth");
+const { protectForms } = require("./middleware/csrf");
 const { finishPendingAccountChanges } = require("./controllers/authUserController");
 
 const authUserRoutes = require("./routes/authUserRoutes");
@@ -18,19 +21,26 @@ const discoveryRoutes = require("./routes/discoveryRoutes");
 const bookmarkRoutes = require("./routes/bookmarkRoutes");
 
 const app = express();
-const port = Number.parseInt(process.env.PORT || "3000", 10);
+const port = Number(process.env.PORT || 3000);
 const production = process.env.NODE_ENV === "production";
 const demoMode =
   process.env.NODE_ENV === "development" &&
   process.env.DEMO_MODE === "true" &&
   isLocalDemoDatabase();
-const host = demoMode ? "127.0.0.1" : process.env.HOST || "127.0.0.1";
+const host = demoMode ? "127.0.0.1" : process.env.HOST || (production ? "0.0.0.0" : "127.0.0.1");
 const sessionSecret = process.env.SESSION_SECRET?.trim();
 
-if (production && !sessionSecret) {
-  throw new Error("Set SESSION_SECRET before starting in production.");
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("Set PORT to an integer from 1 to 65535.");
+}
+if (production && (!sessionSecret || sessionSecret.length < 32)) {
+  throw new Error("Set a random SESSION_SECRET of at least 32 characters in production.");
+}
+if (production && !process.env.MONGODB_URI?.trim()) {
+  throw new Error("Set MONGODB_URI before starting in production.");
 }
 if (production) app.set("trust proxy", 1);
+app.disable("x-powered-by");
 app.locals.demoMode = demoMode;
 const views = path.join(__dirname, "views");
 const eventCovers = new Map([
@@ -63,23 +73,14 @@ app.engine("hbs", engine({
 app.set("view engine", "hbs");
 app.set("views", views);
 
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
-app.use(serializeMutations);
-
-app.use(
-  session({
-    secret: sessionSecret || randomBytes(32).toString("hex"),
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: production,
-      maxAge: 1000 * 60 * 60 * 24 * 7,
-    },
-  }),
-);
+app.use(function (req, res, next) {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "same-origin",
+  });
+  next();
+});
 
 // Serve static assets from public/ and shared constants from model/constants.js
 app.use(express.static(path.join(__dirname, "public")));
@@ -92,6 +93,31 @@ app.get("/vendor/bootstrap.bundle.min.js", function (req, res) {
 app.get("/model/constants.js", function (req, res) {
   res.sendFile(path.join(__dirname, "model", "constants.js"));
 });
+app.get("/healthz", function (req, res) {
+  const ready = mongoose.connection.readyState === 1;
+  res.set("Cache-Control", "no-store").status(ready ? 200 : 503).json({ ready });
+});
+
+const sessionOptions = {
+  secret: sessionSecret || randomBytes(32).toString("hex"),
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: production,
+    maxAge: 1000 * 60 * 60 * 24 * 7,
+  },
+};
+let sessionMiddleware = production ? null : session(sessionOptions);
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(serializeMutations);
+app.use(function (req, res, next) {
+  sessionMiddleware(req, res, next);
+});
+app.use(protectForms);
 
 // Load the signed-in user from the session.
 app.use(loadCurrentUser);
@@ -128,9 +154,18 @@ app.use(function (err, req, res, next) {
 
 async function startServer() {
   try {
-    await connectDB();
+    const connection = await connectDB({ serverSelectionTimeoutMS: 10000 });
     await Promise.all([User.init(), Bookmark.init()]);
     await finishPendingAccountChanges();
+    if (production) {
+      await connection.db.collection("sessions").createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
+      const store = MongoStore.create({
+        client: connection.getClient(),
+        dbName: connection.name,
+        autoRemove: "disabled", // The database TTL index was initialized above.
+      });
+      sessionMiddleware = session({ ...sessionOptions, store });
+    }
     const server = app.listen(port, host, function () {
       console.log("AnimoEvents server listening on http://localhost:" + port);
     });

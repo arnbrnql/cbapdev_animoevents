@@ -99,6 +99,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <form method="POST" action="/profile/delete">
+        {{> csrf-field}}
         <div class="modal-header">
           <h2 class="modal-title h5 fw-bold text-danger" id="delete-account-title">Delete Your AnimoEvents Account?</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

@@ -45,11 +45,13 @@
               </button>
             {{else if event.isJoined}}
               <form method="POST" action="/events/{{event._id}}/leave" class="d-inline">
+                {{> csrf-field}}
                 <input type="hidden" name="returnTo" value="/events/{{event._id}}" />
                 <button type="submit" class="btn btn-outline-danger">{{> ui-icon name="leave"}} Leave Event (Registered)</button>
               </form>
             {{else if event.isOpen}}
               <form method="POST" action="/events/{{event._id}}/join" class="d-inline">
+                {{> csrf-field}}
                 <input type="hidden" name="returnTo" value="/events/{{event._id}}" />
                 <button type="submit" class="btn btn-dlsu">{{> ui-icon name="join"}} Join Event (RSVP)</button>
               </form>
@@ -58,6 +60,7 @@
             {{/if}}
 
             <form method="POST" action="/bookmarks{{#if event.isBookmarked}}/remove-event{{/if}}" class="d-inline">
+              {{> csrf-field}}
               <input type="hidden" name="eventId" value="{{event._id}}" />
               <input type="hidden" name="returnTo" value="/events/{{event._id}}" />
               <button type="submit" class="btn btn-outline-dlsu {{#if event.isBookmarked}}active{{/if}}">
@@ -70,7 +73,7 @@
         </div>
       </article>
 
-      <section class="card border-0 shadow-sm p-4">
+      <section class="card border-0 shadow-sm p-4" id="event-discussion">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h2 class="h5 fw-bold mb-0">Event Updates & Discussion Thread</h2>
           <span class="badge bg-secondary">{{event.updateCount}} Posts</span>
@@ -81,6 +84,7 @@
         {{/if}}
         {{#if currentUser}}
           <form method="POST" action="/events/{{event._id}}/updates" class="mb-4">
+            {{> csrf-field}}
             <label for="thread-content" class="form-label small fw-semibold">
               {{#if event.isOwner}}Publish an Official Host Update{{else}}Post a Question or Comment{{/if}}
             </label>
@@ -134,6 +138,7 @@
                   {{/if}}
                   {{#if canDelete}}
                     <form method="POST" action="/events/{{../event._id}}/updates/{{_id}}/delete" class="d-inline">
+                      {{> csrf-field}}
                       <button type="submit" class="btn btn-link btn-sm p-0 text-danger text-decoration-none">Delete</button>
                     </form>
                   {{/if}}
@@ -149,6 +154,7 @@
                   class="mt-2 {{#unless editing}}d-none{{/unless}}"
                   id="upd-edit-form-{{_id}}"
                 >
+                  {{> csrf-field}}
                   <textarea
                     name="content"
                     aria-label="Edit discussion post"
@@ -191,30 +197,33 @@
         </p>
       </div>
 
-      <div class="card border-0 shadow-sm p-3">
-        <h2 class="h6 fw-bold mb-3">Confirmed Participants ({{event.attendeeCount}})</h2>
-        <ul class="list-group list-group-flush">
-          {{#each confirmedParticipants}}
-            <li class="list-group-item px-0 d-flex align-items-center gap-2">
-              <img src="{{profilePic}}" alt="{{displayName}}" class="avatar-sm" />
-              <div>
-                <div class="small fw-semibold">{{displayName}}</div>
-                <div class="text-muted" style="font-size: 0.75rem">
-                  {{role}}{{#if (eq role "Student")}} ({{academicLevel}}){{/if}} • {{college}}/{{department}} ({{campus}})
+      {{#if event.isOwner}}
+        <div class="card border-0 shadow-sm p-3">
+          <h2 class="h6 fw-bold mb-3">Confirmed Participants ({{event.attendeeCount}})</h2>
+          <ul class="list-group list-group-flush">
+            {{#each confirmedParticipants}}
+              <li class="list-group-item px-0 d-flex align-items-center gap-2">
+                <img src="{{profilePic}}" alt="" class="avatar-sm" />
+                <div>
+                  <div class="small fw-semibold">{{displayName}}</div>
+                  <div class="text-muted" style="font-size: 0.75rem">
+                    {{role}}{{#if (eq role "Student")}} ({{academicLevel}}){{/if}} • {{college}}/{{department}} ({{campus}})
+                  </div>
                 </div>
-              </div>
-            </li>
-          {{else}}
-            <li class="list-group-item px-0 small text-muted">No participants registered yet.</li>
-          {{/each}}
-        </ul>
-      </div>
+              </li>
+            {{else}}
+              <li class="list-group-item px-0 small text-muted">No participants registered yet.</li>
+            {{/each}}
+          </ul>
+        </div>
+      {{/if}}
     </aside>
   </div>
 </main>
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
+    if (window.AnimoApp) window.AnimoApp.bindTrimmedText(document.getElementById("event-discussion"));
     document.querySelectorAll("[data-edit-upd]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const id = btn.getAttribute("data-edit-upd");

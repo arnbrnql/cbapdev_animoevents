@@ -61,25 +61,19 @@ async function getBookmarksPage(req, res, next) {
   }
 }
 
+function invalidBookmark(res, errors) {
+  return res.status(400).render("error", {
+    title: "Invalid Bookmark — AnimoEvents",
+    message: errors.join(" "),
+  });
+}
+
 async function postBookmark(req, res, next) {
   try {
     const user = req.currentUser;
-    const eventId = req.body.eventId;
     const valErrors = extractValidationErrors(req);
-    if (valErrors.length > 0) {
-      return res.status(400).render("error", {
-        title: "Invalid Bookmark Note — AnimoEvents",
-        message: valErrors.join(" "),
-      });
-    }
-
-    const personalNote = String(req.body.personalNote || "")
-      .trim()
-      .slice(0, 250);
-
-    if (!mongoose.Types.ObjectId.isValid(eventId)) {
-      return res.redirect("/bookmarks");
-    }
+    if (valErrors.length) return invalidBookmark(res, valErrors);
+    const { eventId, personalNote = "" } = req.body;
 
     const ev = await Event.findById(eventId).lean();
     if (!ev || !canUserViewEvent(user, ev)) {
@@ -159,10 +153,10 @@ async function postDeleteBookmark(req, res, next) {
 
 async function postRemoveEventBookmark(req, res, next) {
   try {
+    const valErrors = extractValidationErrors(req);
+    if (valErrors.length) return invalidBookmark(res, valErrors);
     const eventId = req.body.eventId;
-    if (typeof eventId === "string" && mongoose.Types.ObjectId.isValid(eventId)) {
-      await Bookmark.deleteOne({ user: req.currentUser._id, event: eventId });
-    }
+    await Bookmark.deleteOne({ user: req.currentUser._id, event: eventId });
     return res.redirect(getReturnPath(req.body.returnTo, "/bookmarks"));
   } catch (err) {
     return next(err);

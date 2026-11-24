@@ -2,6 +2,8 @@
  * AnimoEvents Institutional Constants, Calendar Bounds & Classification Rules
  */
 const ROLES = ["Student", "Faculty", "Organizer"];
+const MAX_PASSWORD_BYTES = 72;
+const PROFILE_AVATAR_PATTERN = /^\/images\/avatar-u(?:[1-9]|1[0-2])\.svg$/;
 
 const STUDENT_ACADEMIC_LEVELS = [
   "Senior High School",
@@ -320,8 +322,29 @@ function validateAffiliationCombination(
   return errors;
 }
 
+function targetAudienceError(audience) {
+  const { targetRoles, targetAcademicLevels, targetColleges, targetDepartments, targetCampuses } = audience;
+  if (![targetRoles, targetAcademicLevels, targetColleges, targetDepartments, targetCampuses]
+    .some(group => group.length)) {
+    return "Select at least one audience restriction for a targeted event.";
+  }
+  if (!targetAcademicLevels.length) return "";
+
+  if (targetRoles.length && !targetRoles.includes("Student")) {
+    return "Include Students in target roles when selecting student academic levels.";
+  }
+  const matchingCollege = targetColleges.some(college => targetAcademicLevels.some(level =>
+    (college === "SHS") === (level === "Senior High School")
+  ));
+  return targetColleges.length && !matchingCollege
+    ? "Select academic levels that match at least one target college or school."
+    : "";
+}
+
 const ANIMO_CONSTANTS = {
   ROLES: ROLES,
+  MAX_PASSWORD_BYTES: MAX_PASSWORD_BYTES,
+  PROFILE_AVATAR_PATTERN: PROFILE_AVATAR_PATTERN,
   STUDENT_ACADEMIC_LEVELS: STUDENT_ACADEMIC_LEVELS,
   ACADEMIC_LEVELS: ACADEMIC_LEVELS,
   EVENT_CATEGORIES: EVENT_CATEGORIES,
@@ -341,6 +364,7 @@ const ANIMO_CONSTANTS = {
   shiftYearMonth: shiftYearMonth,
   formatYearMonthLabel: formatYearMonthLabel,
   validateAffiliationCombination: validateAffiliationCombination,
+  targetAudienceError: targetAudienceError,
 };
 
 if (typeof module === "object" && module.exports) {

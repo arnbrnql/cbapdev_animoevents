@@ -15,6 +15,7 @@
         {{/if}}
 
         <form id="event-create-form" method="POST" action="/events">
+          {{> csrf-field}}
           <div class="row g-3 mb-4">
             <div class="col-md-8">
               <label for="ev-title" class="form-label fw-semibold">Event Title <span class="text-danger">*</span></label>
@@ -132,6 +133,7 @@
                 name="isPublic"
                 value="true"
                 id="audience-public"
+                required
                 {{#if audience.isPublic}}checked{{/if}}
               />
               <label class="form-check-label fw-semibold" for="audience-public">
@@ -145,6 +147,7 @@
                 name="isPublic"
                 value="false"
                 id="audience-targeted"
+                required
                 {{#unless audience.isPublic}}checked{{/unless}}
               />
               <label class="form-check-label fw-semibold" for="audience-targeted">

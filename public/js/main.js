@@ -113,6 +113,17 @@
     },
   };
 
+  function bindTrimmedText(root) {
+    root.querySelectorAll('input[type="text"][minlength], textarea[minlength]').forEach(function (field) {
+      function validateLength() {
+        const tooShort = field.value !== "" && field.value.trim().length < field.minLength;
+        field.setCustomValidity(tooShort ? `Enter at least ${field.minLength} characters after trimming spaces.` : "");
+      }
+      field.addEventListener("input", validateLength);
+      validateLength();
+    });
+  }
+
   function bindAudienceEditor(root) {
     if (!root) return;
     const targeting = root.querySelector("[data-audience-targeting]");
@@ -123,6 +134,7 @@
     const endTime = form.querySelector('[name="endTime"]');
     const targetedRadio = root.querySelector('[name="isPublic"][value="false"]');
     const audienceInputs = targeting.querySelectorAll('input[type="checkbox"]');
+    bindTrimmedText(form);
 
     function validateTimes() {
       const endTooEarly = startTime.value && endTime.value && endTime.value <= startTime.value;
@@ -176,10 +188,17 @@
         });
       }
 
-      const hasTarget = Array.from(audienceInputs).some(function (input) {
-        return input.checked;
+      const selected = {
+        targetRoles: [],
+        targetAcademicLevels: [],
+        targetColleges: [],
+        targetDepartments: [],
+        targetCampuses: [],
+      };
+      audienceInputs.forEach(function (input) {
+        if (input.checked) selected[input.name].push(input.value);
       });
-      targetedRadio.setCustomValidity(hasTarget ? "" : "Select at least one audience group.");
+      targetedRadio.setCustomValidity(window.ANIMO_CONSTANTS.targetAudienceError(selected));
     }
 
     root.querySelectorAll("input").forEach(function (input) {
@@ -187,6 +206,34 @@
     });
     sync();
     validateTimes();
+  }
+
+  function bindPasswordValidation(form) {
+    const password = form.elements.password;
+    const confirmation = form.elements.confirmPassword;
+    const feedback = form.querySelector("[data-password-feedback]");
+    const maxBytes = window.ANIMO_CONSTANTS.MAX_PASSWORD_BYTES;
+    const encoder = new TextEncoder();
+
+    function validatePasswords() {
+      const tooLong = encoder.encode(password.value).length > maxBytes;
+      password.setCustomValidity(tooLong ? `Password must be at most ${maxBytes} bytes.` : "");
+      if (!confirmation) return;
+      const mismatch = Boolean(confirmation.value) && confirmation.value !== password.value;
+      const message = mismatch ? "Passwords do not match." : "";
+      confirmation.setCustomValidity(message);
+      confirmation.classList.toggle("is-invalid", mismatch);
+      if (feedback) feedback.textContent = message;
+    }
+
+    [password, confirmation].filter(Boolean).forEach(function (input) {
+      input.addEventListener("input", validatePasswords);
+      input.addEventListener("change", validatePasswords);
+    });
+    form.addEventListener("submit", function (event) {
+      validatePasswords();
+      if (!form.reportValidity()) event.preventDefault();
+    });
   }
 
   function bindAffiliationSelects(formEl) {
@@ -292,7 +339,9 @@
 
   window.AnimoApp = {
     COLLEGES_MAP: COLLEGES_MAP,
+    bindTrimmedText: bindTrimmedText,
     bindAudienceEditor: bindAudienceEditor,
     bindAffiliationSelects: bindAffiliationSelects,
+    bindPasswordValidation: bindPasswordValidation,
   };
 })();

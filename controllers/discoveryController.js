@@ -14,6 +14,8 @@ const {
   COLLEGE_CODES,
   EVENT_CATEGORIES,
   EVENT_STATUSES,
+  MAX_EVENT_DATE,
+  MIN_EVENT_DATE,
   MONTH_NAMES,
   STUDENT_ACADEMIC_LEVELS,
   parseAndValidateYearMonth,
@@ -33,7 +35,7 @@ async function getEventsDirectory(req, res, next) {
     await syncEventLifecycles();
     const user = req.currentUser;
 
-    const q = String(req.query.q || "").trim().slice(0, 100);
+    const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
     const category = EVENT_CATEGORIES.includes(req.query.category) ? req.query.category : "";
     const statusFilter = ["all", ...EVENT_STATUSES].includes(req.query.status) ? req.query.status : "active";
     const college = COLLEGE_CODES.includes(req.query.college) && req.query.college !== "UNIV"
@@ -41,7 +43,8 @@ async function getEventsDirectory(req, res, next) {
     const campus = CAMPUSES.includes(req.query.campus) ? req.query.campus : "";
     const academicLevel = STUDENT_ACADEMIC_LEVELS.includes(req.query.academicLevel) ? req.query.academicLevel : "";
     const visibility = ["public", "targeted"].includes(req.query.visibility) ? req.query.visibility : "";
-    const dateVal = isCalendarDate(req.query.date) ? req.query.date : "";
+    const date = req.query.date;
+    const dateVal = isCalendarDate(date) && date >= MIN_EVENT_DATE && date <= MAX_EVENT_DATE ? date : "";
     const sortVal = req.query.sort === "upcoming" ? "upcoming" : "recent";
     const advancedFilterCount = [college, campus, academicLevel, visibility, dateVal, sortVal === "upcoming"]
       .filter(Boolean).length;
@@ -123,6 +126,8 @@ async function getEventsDirectory(req, res, next) {
       returnTo,
       eventCategories: EVENT_CATEGORIES,
       advancedFilterCount,
+      minEventDate: MIN_EVENT_DATE,
+      maxEventDate: MAX_EVENT_DATE,
       filters: {
         q,
         category,
@@ -245,11 +250,8 @@ async function getCalendar(req, res, next) {
 
     // Support both ?month=YYYY-MM and separate ?year=YYYY&monthNum=MM
     let requestedYM = req.query.month;
-    if (req.query.year && req.query.monthNum) {
-      requestedYM =
-        String(req.query.year) +
-        "-" +
-        String(req.query.monthNum).padStart(2, "0");
+    if (typeof req.query.year === "string" && typeof req.query.monthNum === "string") {
+      requestedYM = req.query.year + "-" + req.query.monthNum.padStart(2, "0");
     }
 
     const selectedMonth = parseAndValidateYearMonth(

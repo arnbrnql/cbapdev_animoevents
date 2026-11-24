@@ -67,6 +67,7 @@
             <li><hr class="dropdown-divider" /></li>
             <li>
               <form method="POST" action="/logout">
+                {{> csrf-field}}
                 <button class="dropdown-item text-danger" type="submit">Sign Out</button>
               </form>
             </li>

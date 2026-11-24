@@ -103,7 +103,8 @@
           </div>
           <div class="col-md-4 col-6">
             <label for="filter-date" class="form-label small fw-semibold mb-1">Exact Date</label>
-            <input type="date" id="filter-date" name="date" class="form-control form-control-sm" value="{{filters.date}}" />
+            <input type="date" id="filter-date" name="date" class="form-control form-control-sm" value="{{filters.date}}"
+              min="{{minEventDate}}" max="{{maxEventDate}}" />
           </div>
           <div class="col-md-4 col-6">
             <label for="filter-sort" class="form-label small fw-semibold mb-1">Sort Order</label>
@@ -168,11 +169,13 @@
                   </button>
                 {{else if isJoined}}
                   <form method="POST" action="/events/{{_id}}/leave" class="d-inline">
+                    {{> csrf-field}}
                     <input type="hidden" name="returnTo" value="{{../returnTo}}" />
                     <button type="submit" class="btn btn-sm btn-outline-danger">{{> ui-icon name="leave"}} Leave Event</button>
                   </form>
                 {{else if isOpen}}
                   <form method="POST" action="/events/{{_id}}/join" class="d-inline">
+                    {{> csrf-field}}
                     <input type="hidden" name="returnTo" value="{{../returnTo}}" />
                     <button type="submit" class="btn btn-sm btn-dlsu">{{> ui-icon name="join"}} Join Event</button>
                   </form>
@@ -181,6 +184,7 @@
                 {{/if}}
 
                 <form method="POST" action="/bookmarks{{#if isBookmarked}}/remove-event{{/if}}" class="d-inline">
+                  {{> csrf-field}}
                   <input type="hidden" name="eventId" value="{{_id}}" />
                   <input type="hidden" name="returnTo" value="{{../returnTo}}" />
                   <button type="submit" class="btn btn-sm btn-outline-dlsu {{#if isBookmarked}}active{{/if}}">

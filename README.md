@@ -4,7 +4,7 @@
 **Department:** Department of Software Technology, College of Computer Studies, De La Salle University  
 **Instructor:** Asst. Prof. Arren Matthew C. Antioquia (`arren.antioquia@dlsu.edu.ph`)
 
-AnimoEvents is a campus event bulletin board and personal calendar for DLSU Manila and Laguna students, faculty, and accredited organizers. Users can discover public and audience-targeted events, RSVP directly, join event discussion threads, save bookmarks with personal notes, and track their schedule on a monthly calendar.
+AnimoEvents is a campus event bulletin board and personal calendar for DLSU Manila and Laguna students, faculty, and accredited organizers. Users can discover public and audience-targeted events, RSVP directly, join event discussion threads, save bookmarks with personal notes, and track their schedule on a monthly calendar. Students and faculty can register through the app. The team provisions organizer accounts after verifying accreditation.
 
 ## Group 4 Members & Module Ownership
 
@@ -73,7 +73,19 @@ All seeded accounts use the demo password `AnimoPass123!`. You can type them man
 
 ---
 
-## 3. Libraries & References
+## 3. Deploy to Render with MongoDB Atlas
+
+1. Create an Atlas database user with `readWrite` access to a dedicated `animoevents_hosted` database. Use the Atlas driver URI and include the database name before the query string. Keep the URI in Render's environment settings. [Atlas connection setup](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/)
+2. Connect the official GitHub repository to Render and create a Blueprint from `render.yaml` on `main`. The service uses Node.js 24, `npm ci` to build, `npm start` to launch, and `/healthz` for readiness. Provide `MONGODB_URI` when prompted. In Atlas, allow the Render service's outbound IP ranges. [Render web services](https://render.com/docs/web-services) · [Render outbound IP ranges](https://render.com/docs/outbound-ip-addresses)
+3. To load sample data, temporarily allow your workstation IP in Atlas. In a private terminal at the project root, set `NODE_ENV=production`, `DEMO_MODE=false`, the dedicated Atlas `MONGODB_URI`, and three distinct private passwords in `HOSTED_STUDENT_PASSWORD`, `HOSTED_FACULTY_PASSWORD`, and `HOSTED_ORGANIZER_PASSWORD`. Use 20–72 UTF-8 bytes per password. Run `npm run seed:hosted -- --check`, then `npm run seed:hosted`. Run this once against an empty database. Remove the seed variables and the workstation access rule afterward. Keep the sample login credentials private with the group and instructor.
+4. Open the Render HTTPS URL once the deployment is live. Check `/healthz`, the public event directory, and login as the hosted student, faculty, and organizer. Use `miguel_tan@dlsu.edu.ph`, `rafael.cruz@dlsu.edu.ph`, and `lscs@dlsu.edu.ph` with their corresponding private passwords. Verify sign-out, then check that session and data persistence survive a Render restart. Free services can take time to wake after inactivity. [Render free instance behavior](https://render.com/docs/free)
+5. Submit the official GitHub URL and the verified HTTPS live URL in AnimoSpace. The ZIP is a source snapshot for the team.
+
+Render generates a stable `SESSION_SECRET`. Production stores sessions in MongoDB, uses HTTPS-only session cookies, and disables local demo sign-in shortcuts. Keep the service on one instance so the in-process queue can serialize overlapping writes that span more than one collection.
+
+---
+
+## 4. Libraries & References
 
 ### NPM Packages & Front-End Libraries
 
@@ -82,6 +94,7 @@ All seeded accounts use the demo password `AnimoPass123!`. You can type them man
 - **mongoose** — MongoDB ODM for schemas, validation, and queries (`https://mongoosejs.com/`)
 - **bcrypt** — Password salting and hashing via Mongoose `pre('save')` hooks (`https://www.npmjs.com/package/bcrypt`)
 - **express-session** — Server-side session management (`https://www.npmjs.com/package/express-session`)
+- **connect-mongo** — MongoDB-backed session storage for the hosted app (`https://www.npmjs.com/package/connect-mongo`)
 - **express-validator** — Server-side form validation middleware (`https://express-validator.github.io/`)
 - **dotenv** — Environment variable configuration (`https://www.npmjs.com/package/dotenv`)
 - **Bootstrap 5.3.3** — Responsive layout, components, and modals served locally from `node_modules/bootstrap` (`https://getbootstrap.com/`)

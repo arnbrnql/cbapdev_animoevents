@@ -14,6 +14,7 @@
         {{/if}}
 
         <form id="profile-edit-form" method="POST" action="/profile/edit">
+          {{> csrf-field}}
           <input type="hidden" name="profileVersion" value="{{profileVersion}}" />
           <div class="row g-3 mb-4">
             <div class="col-md-6">
@@ -180,6 +181,7 @@
     const form = document.getElementById("profile-edit-form");
     if (form && window.AnimoApp) {
       window.AnimoApp.bindAffiliationSelects(form);
+      window.AnimoApp.bindTrimmedText(form);
     }
   });
 </script>

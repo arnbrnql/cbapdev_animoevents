@@ -2,18 +2,20 @@ const express = require("express");
 const router = express.Router();
 const bookmarkController = require("../controllers/bookmarkController");
 const { requireAuth } = require("../middleware/auth");
-const { bookmarkNoteValidation } = require("../middleware/validators");
+const { bookmarkEventValidation, bookmarkNoteValidation } = require("../middleware/validators");
 
 router.get("/bookmarks", bookmarkController.getBookmarksPage);
 router.post(
   "/bookmarks",
   requireAuth,
+  bookmarkEventValidation,
   bookmarkNoteValidation,
   bookmarkController.postBookmark,
 );
 router.post(
   "/bookmarks/remove-event",
   requireAuth,
+  bookmarkEventValidation,
   bookmarkController.postRemoveEventBookmark,
 );
 router.post(

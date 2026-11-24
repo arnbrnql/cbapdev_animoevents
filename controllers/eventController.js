@@ -15,6 +15,7 @@ const {
   CAMPUSES,
   DEPARTMENTS_BY_COLLEGE,
   EVENT_CATEGORIES,
+  targetAudienceError,
 } = require("../model/constants");
 
 function buildDeptToCollegeMap() {
@@ -397,6 +398,8 @@ async function getHomeFeed(req, res, next) {
 
     const activeEligible = decoratedVisible.filter(function (ev) {
       return !ev.isArchived;
+    }).sort(function (a, b) {
+      return a.date.localeCompare(b.date) || a.time.localeCompare(b.time);
     });
     const activeTargeted = activeEligible.filter(function (ev) {
       return !ev.isPublic;
@@ -407,6 +410,8 @@ async function getHomeFeed(req, res, next) {
     });
     const archivedEvents = decoratedVisible.filter(function (ev) {
       return ev.isArchived;
+    }).sort(function (a, b) {
+      return b.date.localeCompare(a.date) || b.time.localeCompare(a.time);
     });
 
     let feedEvents = activeEligible;
@@ -501,20 +506,14 @@ async function renderEventDetails(req, res, ev, discussion = {}) {
     Math.round((decorated.attendeeCount / ev.maxCapacity) * 100),
   );
 
-  const attendeeDocs = await User.find({
-    _id: { $in: ev.attendees || [] },
-  })
-    .select("displayName profilePic role college department campus academicLevel")
-    .lean();
-  const attendeeMap = {};
-  attendeeDocs.forEach(function (u) {
-    attendeeMap[String(u._id)] = u;
-  });
-  const confirmedParticipants = (ev.attendees || [])
-    .map(function (id) {
-      return attendeeMap[String(id)];
-    })
-    .filter(Boolean);
+  let confirmedParticipants = [];
+  if (decorated.isOwner && decorated.attendeeCount > 0) {
+    const attendeeDocs = await User.find({ _id: { $in: ev.attendees } })
+      .select("displayName profilePic role college department campus academicLevel")
+      .lean();
+    const attendeeMap = new Map(attendeeDocs.map(attendee => [String(attendee._id), attendee]));
+    confirmedParticipants = ev.attendees.map(id => attendeeMap.get(String(id))).filter(Boolean);
+  }
 
   const decoratedUpdates = (ev.updates || []).map(function (upd) {
     const canEdit = Boolean(user) && String(upd.author) === String(user._id);
@@ -602,29 +601,11 @@ function parseAudienceBody(body, errors) {
       audience.targetColleges.push(parentCollege);
     }
   }
+  if (!audience.isPublic) {
+    const error = targetAudienceError(audience);
+    if (error) errors.push(error);
+  }
   return audience;
-}
-
-function validateAudienceRules(audience, errors) {
-  if (audience.isPublic) return;
-  if (!hasAudienceRestrictions(audience)) {
-    errors.push("Select at least one audience restriction for a targeted event.");
-  }
-  if (!audience.targetAcademicLevels.length) return;
-
-  if (audience.targetRoles.length && !audience.targetRoles.includes("Student")) {
-    errors.push("Include Students in target roles when selecting student academic levels.");
-    return;
-  }
-
-  const matchesCollege = audience.targetColleges.some(college =>
-    audience.targetAcademicLevels.some(level =>
-      (college === "SHS") === (level === "Senior High School")
-    )
-  );
-  if (audience.targetColleges.length && !matchesCollege) {
-    errors.push("Select academic levels that match at least one target college or school.");
-  }
 }
 
 function readEventFields(body) {
@@ -645,7 +626,6 @@ async function postEventCreate(req, res, next) {
     const draft = readEventFields(req.body);
     const errors = extractValidationErrors(req);
     const audience = parseAudienceBody(req.body, errors);
-    validateAudienceRules(audience, errors);
 
     if (errors.length > 0) {
       return res.status(400).render("event-create", {
@@ -715,7 +695,6 @@ async function postEventEdit(req, res, next) {
 
     const errors = extractValidationErrors(req);
     const audience = parseAudienceBody(req.body, errors);
-    validateAudienceRules(audience, errors);
     if (draft.maxCapacity < event.attendees.length) {
       errors.push("Maximum capacity cannot be lower than the current registration count.");
     }

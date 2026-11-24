@@ -10,10 +10,12 @@ const {
   COLLEGE_CODES,
   ALL_DEPARTMENT_CODES,
   CAMPUSES,
+  MAX_PASSWORD_BYTES,
+  PROFILE_AVATAR_PATTERN,
+  validateAffiliationCombination,
 } = require("./constants");
 
 const SALT_WORK_FACTOR = 10;
-const MAX_PASSWORD_BYTES = 72;
 
 const userSchema = new mongoose.Schema({
   displayName: {
@@ -81,6 +83,7 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: "/images/avatar-u1.svg",
     trim: true,
+    match: [PROFILE_AVATAR_PATTERN, "Choose one of the available profile avatars."],
   },
   createdAt: {
     type: Date,
@@ -94,19 +97,16 @@ const userSchema = new mongoose.Schema({
   },
 });
 
-userSchema.pre("save", function (next) {
-  const user = this;
-  if (!user.isModified("password")) return next();
+userSchema.pre("validate", function () {
+  if (!COLLEGE_CODES.includes(this.college)) return;
+  const errors = validateAffiliationCombination(this.role, this.academicLevel, this.college, this.department);
+  if (errors.length > 0) this.invalidate("department", errors.join(" "));
+});
 
-  bcrypt.genSalt(SALT_WORK_FACTOR, function (err, salt) {
-    if (err) return next(err);
-
-    bcrypt.hash(user.password, salt, function (hashErr, hash) {
-      if (hashErr) return next(hashErr);
-      user.password = hash;
-      next();
-    });
-  });
+userSchema.pre("save", async function () {
+  if (this.isModified("password")) {
+    this.password = await bcrypt.hash(this.password, SALT_WORK_FACTOR);
+  }
 });
 
 userSchema.method("comparePassword", async function (candidatePassword) {

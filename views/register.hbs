@@ -15,10 +15,11 @@
         {{/if}}
 
         <form id="register-form" method="POST" action="/register">
+          {{> csrf-field}}
           <div class="row g-3 mb-4">
             <div class="col-md-6">
               <label for="reg-name" class="form-label fw-semibold">
-                Full Name <span class="text-danger">*</span>
+                Display Name <span class="text-danger">*</span>
               </label>
               <input
                 type="text"
@@ -46,11 +47,13 @@
                 aria-describedby="reg-email-feedback"
                 {{#if emailError}}aria-invalid="true"{{/if}}
                 required
+                pattern=".+@[dD][lL][sS][uU]\.[eE][dD][uU]\.[pP][hH]"
+                title="Enter a valid @dlsu.edu.ph email address."
                 autocomplete="email"
                 value="{{formData.email}}"
                 placeholder="username@dlsu.edu.ph"
               />
-              <div class="form-text small{{#if emailError}} text-danger{{/if}}" id="reg-email-feedback" aria-live="polite">
+              <div class="form-text small{{#if emailError}} text-danger{{/if}}" id="reg-email-feedback">
                 {{#if emailError}}{{emailError}}{{else}}Use an @dlsu.edu.ph email address.{{/if}}
               </div>
             </div>
@@ -64,10 +67,10 @@
                 class="form-control"
                 required
                 minlength="8"
-                maxlength="72"
+                aria-describedby="reg-password-help"
                 autocomplete="new-password"
-                placeholder="At least 8 characters"
               />
+              <div id="reg-password-help" class="form-text small">Use at least 8 characters and at most 72 bytes.</div>
             </div>
 
             <div class="col-md-6">
@@ -80,11 +83,10 @@
                 aria-describedby="reg-pw-feedback"
                 required
                 minlength="8"
-                maxlength="72"
                 autocomplete="new-password"
                 placeholder="Re-enter password"
               />
-              <div class="form-text small" id="reg-pw-feedback" aria-live="polite"></div>
+              <div class="form-text small text-danger" id="reg-pw-feedback" data-password-feedback aria-live="polite"></div>
             </div>
 
             <div class="col-md-4">
@@ -93,6 +95,7 @@
                 <option value="Student" {{#if (eq formData.role "Student")}}selected{{/if}}>Student</option>
                 <option value="Faculty" {{#if (eq formData.role "Faculty")}}selected{{/if}}>Faculty Member</option>
               </select>
+              <div class="form-text">Organizer accounts require separate accreditation.</div>
             </div>
 
             <div class="col-md-4">
@@ -205,74 +208,10 @@
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("register-form");
-    const emailInput = document.getElementById("reg-email");
-    const emailFeedback = document.getElementById("reg-email-feedback");
-    const pwInput = document.getElementById("reg-password");
-    const confirmInput = document.getElementById("reg-confirm");
-    const pwFeedback = document.getElementById("reg-pw-feedback");
-    let emailCheck = 0;
-    let emailTimer;
-
-    if (form && window.AnimoApp) {
+    if (window.AnimoApp) {
       window.AnimoApp.bindAffiliationSelects(form);
+      window.AnimoApp.bindTrimmedText(form);
+      window.AnimoApp.bindPasswordValidation(form);
     }
-
-    function checkPasswords() {
-      const tooLong = new TextEncoder().encode(pwInput.value).length > 72;
-      const mismatch = Boolean(confirmInput.value) && pwInput.value !== confirmInput.value;
-      pwInput.setCustomValidity(tooLong ? "Password must be at most 72 bytes." : "");
-      confirmInput.setCustomValidity(mismatch ? "Passwords do not match." : "");
-      confirmInput.classList.toggle("is-invalid", mismatch);
-      pwFeedback.classList.toggle("text-danger", mismatch);
-      pwFeedback.textContent = mismatch ? "Passwords do not match." : "";
-    }
-
-    pwInput.addEventListener("input", checkPasswords);
-    confirmInput.addEventListener("input", checkPasswords);
-
-    function showEmailFeedback(message, status) {
-      emailInput.classList.toggle("is-invalid", status === "danger");
-      emailInput.setAttribute("aria-invalid", status === "danger" ? "true" : "false");
-      emailFeedback.className = "form-text small text-" + status;
-      emailFeedback.textContent = message;
-    }
-
-    emailInput.addEventListener("input", function () {
-      const check = ++emailCheck;
-      const email = emailInput.value.trim().toLowerCase();
-      clearTimeout(emailTimer);
-      emailInput.setCustomValidity("");
-
-      if (!email) {
-        showEmailFeedback("Use an @dlsu.edu.ph email address.", "muted");
-        return;
-      }
-      if (emailInput.validity.typeMismatch || !email.endsWith("@dlsu.edu.ph")) {
-        const message = "Enter a valid @dlsu.edu.ph email address.";
-        showEmailFeedback(message, "danger");
-        emailInput.setCustomValidity(message);
-        return;
-      }
-
-      showEmailFeedback("Checking email availability…", "muted");
-      emailTimer = setTimeout(async function () {
-        try {
-          const response = await fetch("/api/users/check-email?email=" + encodeURIComponent(email));
-          const data = await response.json();
-          if (check !== emailCheck) return;
-          if (data.validDomain === false) {
-            showEmailFeedback("Enter a valid @dlsu.edu.ph email address.", "danger");
-          } else if (response.ok) {
-            showEmailFeedback(data.available ? "Email is available." : "An account with this email address already exists.", data.available ? "success" : "danger");
-          } else {
-            throw new Error("Email lookup failed");
-          }
-        } catch (err) {
-          if (check === emailCheck) {
-            showEmailFeedback("Availability could not be checked. You can still submit the form.", "muted");
-          }
-        }
-      }, 250);
-    });
   });
 </script>

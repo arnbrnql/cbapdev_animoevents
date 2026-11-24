@@ -4,6 +4,7 @@
 const User = require("../model/User");
 const Event = require("../model/Event");
 const Bookmark = require("../model/Bookmark");
+const { PROFILE_AVATAR_PATTERN } = require("../model/constants");
 const { extractValidationErrors } = require("../middleware/validators");
 const {
   syncEventLifecycles,
@@ -88,7 +89,7 @@ function postLogout(req, res, next) {
 function getRegister(req, res) {
   if (req.currentUser) return res.redirect("/profile");
   res.render("register", {
-    title: "Create DLSU Account — AnimoEvents",
+    title: "Create an Account — AnimoEvents",
     activeNav: "register",
     formData: {
       role: "Student",
@@ -98,19 +99,6 @@ function getRegister(req, res) {
       campus: "Manila",
     },
   });
-}
-
-async function checkEmailAvailability(req, res, next) {
-  try {
-    res.set("Cache-Control", "no-store");
-    if (extractValidationErrors(req).length > 0) {
-      return res.status(400).json({ available: false, validDomain: false });
-    }
-    const existing = await User.exists({ email: req.query.email });
-    return res.json({ available: !existing, validDomain: true });
-  } catch (err) {
-    return next(err);
-  }
 }
 
 async function postRegister(req, res, next) {
@@ -143,7 +131,7 @@ async function postRegister(req, res, next) {
     };
     function renderRegistrationError(status, error, emailError) {
       return res.status(status).render("register", {
-        title: "Create DLSU Account — AnimoEvents",
+        title: "Create an Account — AnimoEvents",
         activeNav: "register",
         error,
         emailError,
@@ -267,10 +255,8 @@ async function postProfileEdit(req, res, next) {
     }
 
     const displayName = formText(req.body.displayName).trim();
-    const rawPic = formText(req.body.profilePic, user.profilePic || "/images/avatar-u1.svg")
-      .trim()
-      .replace(/^\.\//, "/");
-    const profilePic = /^\/images\/avatar-u([1-9]|1[0-2])\.svg$/.test(rawPic)
+    const rawPic = formText(req.body.profilePic);
+    const profilePic = PROFILE_AVATAR_PATTERN.test(rawPic)
       ? rawPic
       : user.profilePic || "/images/avatar-u1.svg";
     const role = user.role; // Read-only after registration
@@ -367,7 +353,6 @@ module.exports = {
   getLogout,
   postLogout,
   getRegister,
-  checkEmailAvailability,
   postRegister,
   getProfile,
   getProfileEdit,

@@ -5,7 +5,6 @@ const { requireAuth } = require("../middleware/auth");
 const {
   loginValidation,
   registerValidation,
-  emailAvailabilityValidation,
   profileEditValidation,
 } = require("../middleware/validators");
 
@@ -15,7 +14,6 @@ router.get("/logout", authUserController.getLogout);
 router.post("/logout", authUserController.postLogout);
 router.get("/register", authUserController.getRegister);
 router.post("/register", registerValidation, authUserController.postRegister);
-router.get("/api/users/check-email", emailAvailabilityValidation, authUserController.checkEmailAvailability);
 
 router.get("/profile", requireAuth, authUserController.getProfile);
 router.get("/profile/edit", requireAuth, authUserController.getProfileEdit);
