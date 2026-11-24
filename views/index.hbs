@@ -10,10 +10,10 @@
       </div>
       <div class="col-lg-4 text-lg-end">
         {{#if (eq currentUser.role "Organizer")}}
-          <a href="/events/new" class="btn btn-light text-success fw-semibold me-2">+ Publish New Event</a>
+          <a href="/events/new" class="btn btn-light text-success fw-semibold me-2">{{> ui-icon name="publish"}} Publish New Event</a>
           <a href="/calendar" class="btn btn-outline-light fw-semibold">Hosted Schedule</a>
         {{else}}
-          <a href="/events" class="btn btn-light text-success fw-semibold me-2">Search & Filter Events</a>
+          <a href="/events" class="btn btn-light text-success fw-semibold me-2">{{> ui-icon name="search"}} Search & Filter Events</a>
           <a href="/calendar" class="btn btn-outline-light fw-semibold">View My Calendar</a>
         {{/if}}
       </div>
@@ -106,7 +106,7 @@
               <div class="d-flex flex-wrap gap-2 align-items-center">
                 {{#if ../currentUser}}
                   {{#if isOwner}}
-                    <a href="/events/{{_id}}/edit" class="btn btn-sm btn-dlsu">Manage Event</a>
+                    <a href="/events/{{_id}}/edit" class="btn btn-sm btn-dlsu">{{> ui-icon name="edit"}} Manage Event</a>
                   {{else if isOrganizerViewer}}
                     <span class="badge bg-light text-muted border">Organizer View Only</span>
                   {{else if isArchived}}
@@ -116,12 +116,12 @@
                   {{else if isJoined}}
                     <form method="POST" action="/events/{{_id}}/leave" class="d-inline">
                       <input type="hidden" name="returnTo" value="/?feed={{../activeFeedMode}}" />
-                      <button type="submit" class="btn btn-sm btn-outline-danger">Leave Event (Joined)</button>
+                      <button type="submit" class="btn btn-sm btn-outline-danger">{{> ui-icon name="leave"}} Leave Event (Joined)</button>
                     </form>
                   {{else if isOpen}}
                     <form method="POST" action="/events/{{_id}}/join" class="d-inline">
                       <input type="hidden" name="returnTo" value="/?feed={{../activeFeedMode}}" />
-                      <button type="submit" class="btn btn-sm btn-dlsu">Join Event</button>
+                      <button type="submit" class="btn btn-sm btn-dlsu">{{> ui-icon name="join"}} Join Event</button>
                     </form>
                   {{else}}
                     <button type="button" class="btn btn-sm btn-secondary" disabled>{{status}}</button>
@@ -131,7 +131,7 @@
                     <input type="hidden" name="eventId" value="{{_id}}" />
                     <input type="hidden" name="returnTo" value="/?feed={{../activeFeedMode}}" />
                     <button type="submit" class="btn btn-sm btn-outline-dlsu {{#if isBookmarked}}active{{/if}}">
-                      {{#if isBookmarked}}Remove Bookmark{{else}}Bookmark{{/if}}
+                      {{#if isBookmarked}}{{> ui-icon name="unbookmark"}} Remove Bookmark{{else}}{{> ui-icon name="bookmark"}} Bookmark{{/if}}
                     </button>
                   </form>
                 {{else}}

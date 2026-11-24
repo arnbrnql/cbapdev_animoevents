@@ -34,15 +34,14 @@
               <label for="ev-category" class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
               <select id="ev-category" name="category" class="form-select" required>
                 <option value="">Select Category...</option>
-                <option value="Seminar" {{#if (eq formData.category "Seminar")}}selected{{/if}}>Seminar</option>
-                <option value="Workshop" {{#if (eq formData.category "Workshop")}}selected{{/if}}>Workshop</option>
-                <option value="Bazaar" {{#if (eq formData.category "Bazaar")}}selected{{/if}}>Bazaar</option>
-                <option value="Competition" {{#if (eq formData.category "Competition")}}selected{{/if}}>Competition</option>
+                {{#each eventCategories}}
+                  <option value="{{this}}" {{#if (eq ../formData.category this)}}selected{{/if}}>{{this}}</option>
+                {{/each}}
               </select>
             </div>
 
             <div class="col-md-4">
-              <label for="ev-date" class="form-label fw-semibold">Event Date (2025–2036) <span class="text-danger">*</span></label>
+              <label for="ev-date" class="form-label fw-semibold">Event Date <span class="text-danger">*</span></label>
               <input
                 type="date"
                 id="ev-date"
@@ -72,8 +71,12 @@
                 id="ev-end-time"
                 name="endTime"
                 class="form-control"
+                aria-describedby="ev-end-time-help"
                 value="{{formData.endTime}}"
               />
+              <div id="ev-end-time-help" class="form-text">
+                If left blank, automatic completion uses 11:59 p.m. Manila time.
+              </div>
             </div>
 
             <div class="col-md-8">
@@ -101,6 +104,7 @@
                 min="5"
                 max="5000"
                 value="{{formData.maxCapacity}}"
+                placeholder="e.g., 30"
               />
             </div>
 
@@ -297,7 +301,7 @@
 
           <div class="d-flex justify-content-end gap-2">
             <a href="/events" class="btn btn-outline-secondary">Cancel</a>
-            <button type="submit" class="btn btn-dlsu">Publish Event Post</button>
+            <button type="submit" class="btn btn-dlsu">{{> ui-icon name="publish"}} Publish Event Post</button>
           </div>
         </form>
       </div>

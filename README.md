@@ -19,14 +19,14 @@ AnimoEvents is a campus event bulletin board and personal calendar for DLSU Mani
 
 ### Prerequisites
 
-- **Node.js** (v18 or higher) and npm
+- **Node.js 24 LTS** and npm
 - **MongoDB Community Server** running locally on `127.0.0.1:27017`
 
 ### Steps
 
 1. Open a terminal in the project root folder and install dependencies:
    ```bash
-   npm install
+   npm ci
    ```
 
 2. Create a `.env` file by copying `.env.example`:
@@ -36,11 +36,12 @@ AnimoEvents is a campus event bulletin board and personal calendar for DLSU Mani
 
    The default `.env.example` configures a local demo database (`mongodb://127.0.0.1:27017/animoevents_demo`) with `NODE_ENV=development` and `DEMO_MODE=true`.
 
-3. Seed the sample database (14 users, 12 events, 18 bookmarks, and 61 thread posts):
+3. Check the demo settings, then seed the sample database (14 users, 12 events, 18 bookmarks, and 61 thread posts):
    ```bash
+   npm run seed -- --check
    npm run seed
    ```
-   *(Note: To prevent overwriting existing data, the seeder only runs on an empty local `animoevents_demo` or `animoevents_demo_*` database. If you want a fresh reset later, drop `animoevents_demo` in MongoDB Compass or change the database name in `.env` and run `npm run seed` again. You can also run `npm run seed -- --check` to verify your MongoDB connection before seeding.)*
+   Seeding requires `NODE_ENV=development`, `DEMO_MODE=true`, and an empty MongoDB database on the local machine. If `animoevents_demo` already contains data, choose a new database name such as `animoevents_demo_review` in `MONGODB_URI`, then rerun both commands. If the preflight reports a different configuration than `.env`, check for variables set in your terminal, which take precedence over `.env`.
 
 4. Start the server:
    ```bash
@@ -84,6 +85,16 @@ All seeded accounts use the demo password `AnimoPass123!`. You can type them man
 - **express-validator** — Server-side form validation middleware (`https://express-validator.github.io/`)
 - **dotenv** — Environment variable configuration (`https://www.npmjs.com/package/dotenv`)
 - **Bootstrap 5.3.3** — Responsive layout, components, and modals served locally from `node_modules/bootstrap` (`https://getbootstrap.com/`)
+
+### Event Cover Photos
+
+The covers are bundled locally and licensed under the [Unsplash License](https://unsplash.com/license).
+
+- Seminar — [Changbok Ko](https://unsplash.com/photos/F8t2VGnI47I)
+- Workshop — [MJ Duford](https://unsplash.com/photos/45u1mboQtQE)
+- Bazaar — [Paul Calvo](https://unsplash.com/photos/NEJ0BvtZkis)
+- Competition — [VD Photography](https://unsplash.com/photos/DXjF4CxuaTg)
+- General Assembly and default — [Fan xuanke](https://unsplash.com/photos/kcshd7TQ3u0)
 
 ### Generative AI Use Disclosure
 

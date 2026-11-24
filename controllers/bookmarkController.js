@@ -9,62 +9,53 @@ const Bookmark = require("../model/Bookmark");
 const { extractValidationErrors } = require("../middleware/validators");
 const {
   syncEventLifecycles,
-  buildVisibilityQuery,
   isGrandfatheredAttendee,
   canUserViewEvent,
   getStatusBadgeClass,
 } = require("./eventController");
 
-async function getBookmarksPage(req, res, next) {
-  try {
-    await syncEventLifecycles();
-    const user = req.currentUser;
-    if (!user) {
-      return res.render("bookmarks", {
-        title: "Saved Event Bookmarks — AnimoEvents",
-        activeNav: "bookmarks",
-        bookmarks: [],
-        eligibleEvents: [],
-        bookmarkCount: 0,
-      });
-    }
+async function renderBookmarksPage(req, res, { editId, draft, noteError } = {}) {
+  await syncEventLifecycles();
+  const user = req.currentUser;
+  let bookmarks = [];
 
-    const userBookmarks = await Bookmark.find({ user: user._id })
+  if (user) {
+    const savedBookmarks = await Bookmark.find({ user: user._id })
       .populate("event")
       .sort({ _id: -1 })
       .lean();
 
-    const bookmarkedEventIds = new Set();
-    const decoratedBookmarks = userBookmarks.map(function (bookmark) {
+    bookmarks = savedBookmarks.map(function (bookmark) {
       const event = bookmark.event;
-      if (event) bookmarkedEventIds.add(String(event._id));
       const visible = Boolean(event) && canUserViewEvent(user, event);
+      const editing = String(bookmark._id) === editId;
 
       return {
         _id: bookmark._id,
         personalNote: bookmark.personalNote,
         createdAt: bookmark.createdAt,
+        editing,
+        noteDraft: editing ? (draft ?? bookmark.personalNote) : undefined,
+        noteError: editing ? noteError : undefined,
         eligibilityChanged: visible && isGrandfatheredAttendee(user, event),
         event: visible
           ? { ...event, statusBadgeClass: getStatusBadgeClass(event.status) }
           : null,
       };
     });
+  }
 
-    const visibleEvents = await Event.find(buildVisibilityQuery(user))
-      .sort({ date: 1, time: 1 })
-      .lean();
-    const eligibleEvents = visibleEvents.filter(function (event) {
-      return canUserViewEvent(user, event) && !bookmarkedEventIds.has(String(event._id));
-    });
+  return res.render("bookmarks", {
+    title: "Saved Event Bookmarks — AnimoEvents",
+    activeNav: "bookmarks",
+    bookmarks,
+    bookmarkCount: bookmarks.length,
+  });
+}
 
-    res.render("bookmarks", {
-      title: "Saved Event Bookmarks — AnimoEvents",
-      activeNav: "bookmarks",
-      bookmarks: decoratedBookmarks,
-      eligibleEvents,
-      bookmarkCount: decoratedBookmarks.length,
-    });
+async function getBookmarksPage(req, res, next) {
+  try {
+    return await renderBookmarksPage(req, res, { editId: req.query.edit });
   } catch (err) {
     next(err);
   }
@@ -127,18 +118,26 @@ async function postEditBookmark(req, res, next) {
 
     const valErrors = extractValidationErrors(req);
     if (valErrors.length > 0) {
-      return res.status(400).render("error", {
-        title: "Invalid Bookmark Note — AnimoEvents",
-        message: valErrors.join(" "),
+      const ownedBookmark = await Bookmark.exists({
+        _id: req.params.id,
+        user: user._id,
+      });
+      if (!ownedBookmark) return res.redirect("/bookmarks");
+
+      return await renderBookmarksPage(req, res.status(400), {
+        editId: String(ownedBookmark._id),
+        draft: typeof req.body.personalNote === "string" ? req.body.personalNote : "",
+        noteError: valErrors.join(" "),
       });
     }
 
-    await Bookmark.updateOne(
+    const result = await Bookmark.updateOne(
       { _id: req.params.id, user: user._id },
       { $set: { personalNote: String(req.body.personalNote || "").trim() } },
       { runValidators: true },
     );
-    return res.redirect("/bookmarks");
+    const anchor = result.matchedCount ? `#bookmark-note-edit-${req.params.id.toLowerCase()}` : "";
+    return res.redirect("/bookmarks" + anchor);
   } catch (err) {
     return next(err);
   }

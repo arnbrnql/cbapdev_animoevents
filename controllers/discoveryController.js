@@ -5,12 +5,17 @@ const mongoose = require("mongoose");
 const User = require("../model/User");
 const Event = require("../model/Event");
 const Bookmark = require("../model/Bookmark");
-const { getManilaDate, isEventEnded } = require("../model/manilaTime");
+const { getManilaDate, isCalendarDate, isEventEnded } = require("../model/manilaTime");
 const getReturnPath = require("./returnPath");
 const {
   CALENDAR_MIN_YEAR,
   CALENDAR_MAX_YEAR,
+  CAMPUSES,
+  COLLEGE_CODES,
+  EVENT_CATEGORIES,
+  EVENT_STATUSES,
   MONTH_NAMES,
+  STUDENT_ACADEMIC_LEVELS,
   parseAndValidateYearMonth,
   shiftYearMonth,
 } = require("../model/constants");
@@ -29,14 +34,19 @@ async function getEventsDirectory(req, res, next) {
     const user = req.currentUser;
 
     const q = String(req.query.q || "").trim().slice(0, 100);
-    const category = String(req.query.category || "");
-    const statusFilter = String(req.query.status || "active");
-    const college = String(req.query.college || "");
-    const campus = String(req.query.campus || "");
-    const academicLevel = String(req.query.academicLevel || "");
-    const visibility = String(req.query.visibility || "");
-    const dateVal = String(req.query.date || "");
-    const sortVal = String(req.query.sort || "recent");
+    const category = EVENT_CATEGORIES.includes(req.query.category) ? req.query.category : "";
+    const statusFilter = ["all", ...EVENT_STATUSES].includes(req.query.status) ? req.query.status : "active";
+    const college = COLLEGE_CODES.includes(req.query.college) && req.query.college !== "UNIV"
+      ? req.query.college : "";
+    const campus = CAMPUSES.includes(req.query.campus) ? req.query.campus : "";
+    const academicLevel = STUDENT_ACADEMIC_LEVELS.includes(req.query.academicLevel) ? req.query.academicLevel : "";
+    const visibility = ["public", "targeted"].includes(req.query.visibility) ? req.query.visibility : "";
+    const dateVal = isCalendarDate(req.query.date) ? req.query.date : "";
+    const sortVal = req.query.sort === "upcoming" ? "upcoming" : "recent";
+    const advancedFilterCount = [college, campus, academicLevel, visibility, dateVal, sortVal === "upcoming"]
+      .filter(Boolean).length;
+    const queryStart = req.originalUrl.indexOf("?");
+    const returnTo = queryStart === -1 ? "/events" : "/events" + req.originalUrl.slice(queryStart);
 
     const mongoConditions = [buildVisibilityQuery(user)];
 
@@ -110,7 +120,9 @@ async function getEventsDirectory(req, res, next) {
       activeNav: "events",
       events: decoratedResults,
       resultCount: decoratedResults.length,
-      returnTo: req.originalUrl,
+      returnTo,
+      eventCategories: EVENT_CATEGORIES,
+      advancedFilterCount,
       filters: {
         q,
         category,

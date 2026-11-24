@@ -194,6 +194,7 @@
     const roleSelect = formEl.querySelector('[name="role"]');
     const levelSelect = formEl.querySelector('[name="academicLevel"]');
     const collegeSelect = formEl.querySelector('[name="college"]');
+    const collegeHelp = formEl.querySelector("[data-shs-college-help]");
     const deptSelect = formEl.querySelector('[name="department"]');
 
     if (!collegeSelect || !deptSelect) return;
@@ -224,13 +225,16 @@
       }
 
       const level = levelSelect ? levelSelect.value : "Undergraduate";
+      const isShsStudent = role === "Student" && level === "Senior High School";
 
-      const univOpt = collegeSelect.querySelector('option[value="UNIV"]');
-      const shsOpt = collegeSelect.querySelector('option[value="SHS"]');
-      if (univOpt) {
-        univOpt.disabled = role !== "Organizer";
-      }
-      if (role === "Student" && level === "Senior High School") {
+      Array.from(collegeSelect.options).forEach(function (option) {
+        option.disabled = isShsStudent
+          ? option.value !== "SHS"
+          : (option.value === "UNIV" && role !== "Organizer") ||
+            (option.value === "SHS" && role === "Student");
+      });
+
+      if (isShsStudent) {
         collegeSelect.value = "SHS";
       } else if (
         role === "Student" &&
@@ -240,8 +244,11 @@
       } else if (role === "Faculty" && collegeSelect.value === "UNIV") {
         collegeSelect.value = "CCS";
       }
-      if (shsOpt) {
-        shsOpt.disabled = role === "Student" && level !== "Senior High School";
+
+      if (collegeHelp) {
+        collegeHelp.hidden = !isShsStudent;
+        if (isShsStudent) collegeSelect.setAttribute("aria-describedby", collegeHelp.id);
+        else collegeSelect.removeAttribute("aria-describedby");
       }
 
       const selectedCollege = collegeSelect.value || "CCS";

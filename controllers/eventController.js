@@ -14,6 +14,7 @@ const {
   ALL_DEPARTMENT_CODES,
   CAMPUSES,
   DEPARTMENTS_BY_COLLEGE,
+  EVENT_CATEGORIES,
 } = require("../model/constants");
 
 function buildDeptToCollegeMap() {
@@ -94,6 +95,19 @@ function newEventUpdate(author, content, isOfficialUpdate) {
     postedAt: getManilaTimestamp(publishedAt),
     publishedAt,
   };
+}
+
+function describeEventChanges(event, draft, status) {
+  const changes = [];
+  if (event.title !== draft.title) changes.push(`Title changed to "${draft.title}".`);
+  if (event.date !== draft.date) changes.push(`Date changed to ${draft.date}.`);
+  if (event.time !== draft.time) changes.push(`Start time changed to ${draft.time}.`);
+  if ((event.endTime || "") !== draft.endTime) {
+    changes.push(draft.endTime ? `End time changed to ${draft.endTime}.` : "End time removed.");
+  }
+  if (event.venue !== draft.venue) changes.push(`Venue changed to "${draft.venue}".`);
+  if (event.status !== status) changes.push(`Event status changed to ${status}.`);
+  return changes.join(" ");
 }
 
 async function syncEventLifecycles() {
@@ -559,9 +573,10 @@ function getEventCreate(req, res) {
       time: "",
       endTime: "",
       venue: "",
-      maxCapacity: 30,
+      maxCapacity: "",
       description: "",
     },
+    eventCategories: EVENT_CATEGORIES,
     audience: defaultAudience,
     audienceColleges: AUDIENCE_COLLEGES,
     audienceDeptGroups: AUDIENCE_DEPT_GROUPS,
@@ -638,6 +653,7 @@ async function postEventCreate(req, res, next) {
         activeNav: "create",
         error: errors.join(" "),
         formData: { ...draft, maxCapacity: Number.isFinite(draft.maxCapacity) ? draft.maxCapacity : "" },
+        eventCategories: EVENT_CATEGORIES,
         audience,
         audienceColleges: AUDIENCE_COLLEGES,
         audienceDeptGroups: AUDIENCE_DEPT_GROUPS,
@@ -652,15 +668,6 @@ async function postEventCreate(req, res, next) {
       organizerName: user.displayName,
       status,
       attendees: [],
-      updates: [
-        newEventUpdate(
-          user,
-          status === "Open"
-            ? "Registration is now open."
-            : "This event has been added to the archive.",
-          true,
-        ),
-      ],
     });
 
     return res.redirect("/events/" + created._id);
@@ -686,6 +693,7 @@ async function getEventEdit(req, res, next) {
       activeNav: "events",
       event: ev,
       revision: editRevision(ev),
+      eventCategories: EVENT_CATEGORIES,
       minAllowedCapacity,
       attendeeCount: (ev.attendees || []).length,
       audience,
@@ -722,6 +730,7 @@ async function postEventEdit(req, res, next) {
         event: Object.assign({}, latest, draft, {
           maxCapacity: Number.isFinite(draft.maxCapacity) ? draft.maxCapacity : "",
         }),
+        eventCategories: EVENT_CATEGORIES,
         minAllowedCapacity: Math.max(5, latest.attendees.length),
         attendeeCount: latest.attendees.length,
         audience,
@@ -746,23 +755,10 @@ async function postEventEdit(req, res, next) {
       $set: Object.assign({}, draft, audience, { status }),
       $inc: { __v: 1 },
     };
-    const scheduleChanged =
-      event.title !== draft.title ||
-      event.date !== draft.date ||
-      event.time !== draft.time ||
-      (event.endTime || "") !== draft.endTime ||
-      event.venue !== draft.venue ||
-      event.status !== status;
-
-    if (scheduleChanged) {
-      const hours = draft.endTime ? draft.time + "–" + draft.endTime : draft.time;
+    const updateText = describeEventChanges(event, draft, status);
+    if (updateText) {
       changes.$push = {
-        updates: newEventUpdate(
-          req.currentUser,
-          "Event details updated: " + draft.date + " at " + hours +
-            ", venue: " + draft.venue + ". Status: " + status + ".",
-          true,
-        ),
+        updates: newEventUpdate(req.currentUser, updateText, true),
       };
     }
 

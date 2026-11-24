@@ -12,12 +12,9 @@
             <span class="badge bg-secondary bg-opacity-10 text-dark me-1">{{event.category}}</span>
             <span class="{{#if event.isPublic}}badge-tag{{else}}badge-tag-restricted{{/if}}">{{event.audienceLabel}}</span>
           </div>
-          {{#if currentUser}}
-            {{#if event.isOwner}}
-              <div>
-                <a href="/events/{{event._id}}/edit" class="btn btn-sm btn-dlsu">Edit / Manage Event</a>
-              </div>
-            {{/if}}
+          {{#if event.isOwner}}
+            <a href="/events/{{event._id}}/edit" class="btn btn-sm btn-dlsu">{{> ui-icon name="edit"}} Edit / Manage Event</a>
+          {{/if}}
         </div>
 
         {{#if event.isGrandfathered}}
@@ -33,11 +30,13 @@
             • Time: <strong>{{event.time}}{{#if event.endTime}}–{{event.endTime}}{{/if}}</strong>
             • Venue: <strong>{{event.venue}}</strong>
         </p>
+        {{> event-cover category=event.category}}
         <p class="mb-4">{{event.description}}</p>
 
         <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+          {{#if currentUser}}
             {{#if event.isOwner}}
-              <a href="/events/{{event._id}}/edit" class="btn btn-dlsu">Manage Event Details & Status</a>
+              <a href="/events/{{event._id}}/edit" class="btn btn-dlsu">{{> ui-icon name="edit"}} Manage Event Details & Status</a>
             {{else if event.isOrganizerViewer}}
               <span class="btn btn-light border disabled text-muted">Organizers host events</span>
             {{else if event.isArchived}}
@@ -47,12 +46,12 @@
             {{else if event.isJoined}}
               <form method="POST" action="/events/{{event._id}}/leave" class="d-inline">
                 <input type="hidden" name="returnTo" value="/events/{{event._id}}" />
-                <button type="submit" class="btn btn-outline-danger">Leave Event (Registered)</button>
+                <button type="submit" class="btn btn-outline-danger">{{> ui-icon name="leave"}} Leave Event (Registered)</button>
               </form>
             {{else if event.isOpen}}
               <form method="POST" action="/events/{{event._id}}/join" class="d-inline">
                 <input type="hidden" name="returnTo" value="/events/{{event._id}}" />
-                <button type="submit" class="btn btn-dlsu">Join Event (RSVP)</button>
+                <button type="submit" class="btn btn-dlsu">{{> ui-icon name="join"}} Join Event (RSVP)</button>
               </form>
             {{else}}
               <button type="button" class="btn btn-secondary" disabled>Registration {{event.status}}</button>
@@ -62,7 +61,7 @@
               <input type="hidden" name="eventId" value="{{event._id}}" />
               <input type="hidden" name="returnTo" value="/events/{{event._id}}" />
               <button type="submit" class="btn btn-outline-dlsu {{#if event.isBookmarked}}active{{/if}}">
-                {{#if event.isBookmarked}}Remove Bookmark{{else}}Bookmark Event{{/if}}
+                {{#if event.isBookmarked}}{{> ui-icon name="unbookmark"}} Remove Bookmark{{else}}{{> ui-icon name="bookmark"}} Bookmark Event{{/if}}
               </button>
             </form>
           {{else}}
@@ -103,7 +102,7 @@
                   Posting as <strong>{{currentUser.displayName}} ({{currentUser.role}})</strong>
                 {{/if}}
               </span>
-              <button type="submit" class="btn btn-sm btn-dlsu">Publish Post</button>
+              <button type="submit" class="btn btn-sm btn-dlsu">{{> ui-icon name="publish"}} Publish Post</button>
             </div>
           </form>
         {{else}}
@@ -170,6 +169,8 @@
                 </form>
               {{/if}}
             </div>
+          {{else}}
+            <p class="small text-muted mb-0">No discussion posts yet.</p>
           {{/each}}
         </div>
       </section>

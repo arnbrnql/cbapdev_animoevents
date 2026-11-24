@@ -15,7 +15,7 @@ const ACADEMIC_LEVELS = [
   "N/A",
 ];
 
-const EVENT_CATEGORIES = ["Seminar", "Workshop", "Bazaar", "Competition"];
+const EVENT_CATEGORIES = ["Seminar", "Workshop", "Bazaar", "Competition", "General Assembly"];
 
 const EVENT_STATUSES = [
   "Open",

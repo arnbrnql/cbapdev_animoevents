@@ -7,15 +7,15 @@
       </p>
     </div>
     {{#if (eq currentUser.role "Organizer")}}
-      <a href="/events/new" class="btn btn-dlsu btn-sm">+ Publish New Event</a>
+      <a href="/events/new" class="btn btn-dlsu btn-sm">{{> ui-icon name="publish"}} Publish New Event</a>
     {{/if}}
   </div>
 
   <section class="card border-0 shadow-sm p-3 mb-4">
     <form method="GET" action="/events">
       <div class="row g-2 align-items-end">
-        <div class="col-lg-4 col-md-6">
-          <label for="filter-q" class="form-label small fw-semibold mb-1">Keyword, Venue, or Host Organization</label>
+        <div class="col-lg-4 col-md-12">
+          <label for="filter-q" class="form-label small fw-semibold mb-1">Keyword</label>
           <input
             type="search"
             id="filter-q"
@@ -23,20 +23,19 @@
             class="form-control form-control-sm"
             maxlength="100"
             value="{{filters.q}}"
-            placeholder="e.g., Bootcamp, GK304B, LSCS, CIVI..."
+            placeholder="Search by title, venue, or host"
           />
         </div>
-        <div class="col-lg-2 col-md-3 col-6">
+        <div class="col-lg-2 col-md-4 col-6">
           <label for="filter-category" class="form-label small fw-semibold mb-1">Category</label>
           <select id="filter-category" name="category" class="form-select form-select-sm">
             <option value="">All Categories</option>
-            <option value="Seminar" {{#if (eq filters.category "Seminar")}}selected{{/if}}>Seminar</option>
-            <option value="Workshop" {{#if (eq filters.category "Workshop")}}selected{{/if}}>Workshop</option>
-            <option value="Bazaar" {{#if (eq filters.category "Bazaar")}}selected{{/if}}>Bazaar</option>
-            <option value="Competition" {{#if (eq filters.category "Competition")}}selected{{/if}}>Competition</option>
+            {{#each eventCategories}}
+              <option value="{{this}}" {{#if (eq ../filters.category this)}}selected{{/if}}>{{this}}</option>
+            {{/each}}
           </select>
         </div>
-        <div class="col-lg-2 col-md-3 col-6">
+        <div class="col-lg-3 col-md-4 col-6">
           <label for="filter-status" class="form-label small fw-semibold mb-1">Event Status</label>
           <select id="filter-status" name="status" class="form-select form-select-sm">
             <option value="active" {{#if (eq filters.status "active")}}selected{{/if}}>All Upcoming (Active)</option>
@@ -49,62 +48,72 @@
             <option value="all" {{#if (eq filters.status "all")}}selected{{/if}}>All Statuses (Incl. Archive)</option>
           </select>
         </div>
-        <div class="col-lg-2 col-md-3 col-6">
-          <label for="filter-college" class="form-label small fw-semibold mb-1">Target College / Division</label>
-          <select id="filter-college" name="college" class="form-select form-select-sm">
-            <option value="">Any College / Division</option>
-            <option value="CCS" {{#if (eq filters.college "CCS")}}selected{{/if}}>CCS</option>
-            <option value="RVR-COB" {{#if (eq filters.college "RVR-COB")}}selected{{/if}}>RVR-COB</option>
-            <option value="GCOE" {{#if (eq filters.college "GCOE")}}selected{{/if}}>GCOE</option>
-            <option value="CLA" {{#if (eq filters.college "CLA")}}selected{{/if}}>CLA</option>
-            <option value="COS" {{#if (eq filters.college "COS")}}selected{{/if}}>COS</option>
-            <option value="BAGCED" {{#if (eq filters.college "BAGCED")}}selected{{/if}}>BAGCED</option>
-            <option value="CLT-SOE" {{#if (eq filters.college "CLT-SOE")}}selected{{/if}}>CLT-SOE</option>
-            <option value="SHS" {{#if (eq filters.college "SHS")}}selected{{/if}}>Senior High School (SHS)</option>
-          </select>
-        </div>
-        <div class="col-lg-2 col-md-3 col-6">
-          <label for="filter-campus" class="form-label small fw-semibold mb-1">Target Campus</label>
-          <select id="filter-campus" name="campus" class="form-select form-select-sm">
-            <option value="">Any audience</option>
-            <option value="Manila" {{#if (eq filters.campus "Manila")}}selected{{/if}}>Manila Campus</option>
-            <option value="Laguna" {{#if (eq filters.campus "Laguna")}}selected{{/if}}>Laguna Campus</option>
-          </select>
-        </div>
-
-        <div class="col-lg-3 col-md-4 col-6">
-          <label for="filter-level" class="form-label small fw-semibold mb-1">Student Academic Level</label>
-          <select id="filter-level" name="academicLevel" class="form-select form-select-sm">
-            <option value="">Any Academic Level</option>
-            <option value="Senior High School" {{#if (eq filters.academicLevel "Senior High School")}}selected{{/if}}>Senior High School</option>
-            <option value="Undergraduate" {{#if (eq filters.academicLevel "Undergraduate")}}selected{{/if}}>Undergraduate</option>
-            <option value="Graduate" {{#if (eq filters.academicLevel "Graduate")}}selected{{/if}}>Graduate</option>
-          </select>
-        </div>
-        <div class="col-lg-3 col-md-4 col-6">
-          <label for="filter-visibility" class="form-label small fw-semibold mb-1">Audience Scope</label>
-          <select id="filter-visibility" name="visibility" class="form-select form-select-sm">
-            <option value="">All Eligible (Public + Targeted)</option>
-            <option value="public" {{#if (eq filters.visibility "public")}}selected{{/if}}>University-Wide Public Only</option>
-            <option value="targeted" {{#if (eq filters.visibility "targeted")}}selected{{/if}}>Targeted / Restricted Only</option>
-          </select>
-        </div>
-        <div class="col-lg-2 col-md-4 col-6">
-          <label for="filter-date" class="form-label small fw-semibold mb-1">Exact Date</label>
-          <input type="date" id="filter-date" name="date" class="form-control form-control-sm" value="{{filters.date}}" />
-        </div>
-        <div class="col-lg-2 col-md-6 col-6">
-          <label for="filter-sort" class="form-label small fw-semibold mb-1">Sort Order</label>
-          <select id="filter-sort" name="sort" class="form-select form-select-sm">
-            <option value="recent" {{#if (eq filters.sort "recent")}}selected{{/if}}>Most Recent (Default)</option>
-            <option value="upcoming" {{#if (eq filters.sort "upcoming")}}selected{{/if}}>Chronological (By Date)</option>
-          </select>
-        </div>
-        <div class="col-lg-2 col-md-6 d-flex gap-2">
-          <button type="submit" class="btn btn-sm btn-dlsu flex-grow-1">Apply</button>
+        <div class="col-lg-3 col-md-4 d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-sm btn-dlsu">{{> ui-icon name="search"}} Search</button>
           <a href="/events" class="btn btn-sm btn-outline-secondary">Reset</a>
         </div>
       </div>
+      <details class="event-filters mt-3" {{#if advancedFilterCount}}open{{/if}}>
+        <summary class="small fw-semibold">
+          Advanced Filters
+          {{#if advancedFilterCount}}
+            <span class="badge rounded-pill bg-success ms-1">{{advancedFilterCount}} active</span>
+          {{/if}}
+        </summary>
+        <div class="row g-2 mt-2 pt-2 border-top">
+          <div class="col-md-4 col-6">
+            <label for="filter-college" class="form-label small fw-semibold mb-1">Target College / Division</label>
+            <select id="filter-college" name="college" class="form-select form-select-sm">
+              <option value="">Any College / Division</option>
+              <option value="CCS" {{#if (eq filters.college "CCS")}}selected{{/if}}>CCS</option>
+              <option value="RVR-COB" {{#if (eq filters.college "RVR-COB")}}selected{{/if}}>RVR-COB</option>
+              <option value="GCOE" {{#if (eq filters.college "GCOE")}}selected{{/if}}>GCOE</option>
+              <option value="CLA" {{#if (eq filters.college "CLA")}}selected{{/if}}>CLA</option>
+              <option value="COS" {{#if (eq filters.college "COS")}}selected{{/if}}>COS</option>
+              <option value="BAGCED" {{#if (eq filters.college "BAGCED")}}selected{{/if}}>BAGCED</option>
+              <option value="CLT-SOE" {{#if (eq filters.college "CLT-SOE")}}selected{{/if}}>CLT-SOE</option>
+              <option value="SHS" {{#if (eq filters.college "SHS")}}selected{{/if}}>Senior High School (SHS)</option>
+            </select>
+          </div>
+          <div class="col-md-4 col-6">
+            <label for="filter-campus" class="form-label small fw-semibold mb-1">Target Campus</label>
+            <select id="filter-campus" name="campus" class="form-select form-select-sm">
+              <option value="">Any audience</option>
+              <option value="Manila" {{#if (eq filters.campus "Manila")}}selected{{/if}}>Manila Campus</option>
+              <option value="Laguna" {{#if (eq filters.campus "Laguna")}}selected{{/if}}>Laguna Campus</option>
+            </select>
+          </div>
+
+          <div class="col-md-4 col-6">
+            <label for="filter-level" class="form-label small fw-semibold mb-1">Student Academic Level</label>
+            <select id="filter-level" name="academicLevel" class="form-select form-select-sm">
+              <option value="">Any Academic Level</option>
+              <option value="Senior High School" {{#if (eq filters.academicLevel "Senior High School")}}selected{{/if}}>Senior High School</option>
+              <option value="Undergraduate" {{#if (eq filters.academicLevel "Undergraduate")}}selected{{/if}}>Undergraduate</option>
+              <option value="Graduate" {{#if (eq filters.academicLevel "Graduate")}}selected{{/if}}>Graduate</option>
+            </select>
+          </div>
+          <div class="col-md-4 col-6">
+            <label for="filter-visibility" class="form-label small fw-semibold mb-1">Audience Scope</label>
+            <select id="filter-visibility" name="visibility" class="form-select form-select-sm">
+              <option value="">All Eligible (Public + Targeted)</option>
+              <option value="public" {{#if (eq filters.visibility "public")}}selected{{/if}}>University-Wide Public Only</option>
+              <option value="targeted" {{#if (eq filters.visibility "targeted")}}selected{{/if}}>Targeted / Restricted Only</option>
+            </select>
+          </div>
+          <div class="col-md-4 col-6">
+            <label for="filter-date" class="form-label small fw-semibold mb-1">Exact Date</label>
+            <input type="date" id="filter-date" name="date" class="form-control form-control-sm" value="{{filters.date}}" />
+          </div>
+          <div class="col-md-4 col-6">
+            <label for="filter-sort" class="form-label small fw-semibold mb-1">Sort Order</label>
+            <select id="filter-sort" name="sort" class="form-select form-select-sm">
+              <option value="recent" {{#if (eq filters.sort "recent")}}selected{{/if}}>Most Recent (Default)</option>
+              <option value="upcoming" {{#if (eq filters.sort "upcoming")}}selected{{/if}}>Chronological (By Date)</option>
+            </select>
+          </div>
+        </div>
+      </details>
     </form>
   </section>
 
@@ -117,6 +126,7 @@
       <div class="col-md-6">
         <article class="card card-event h-100 shadow-sm p-3 d-flex flex-column justify-content-between {{#if isArchived}}event-archived{{/if}}">
           <div>
+            {{> event-cover category=category lazy=true}}
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-1 mb-2">
               <div>
                 <span class="badge {{statusBadgeClass}} me-1">{{status}}</span>
@@ -149,7 +159,7 @@
             <div class="d-flex flex-wrap gap-2 align-items-center">
               {{#if ../currentUser}}
                 {{#if isOwner}}
-                  <a href="/events/{{_id}}/edit" class="btn btn-sm btn-dlsu">Manage Event</a>
+                  <a href="/events/{{_id}}/edit" class="btn btn-sm btn-dlsu">{{> ui-icon name="edit"}} Manage Event</a>
                 {{else if isOrganizerViewer}}
                   <span class="badge bg-light text-muted border">Organizer View</span>
                 {{else if isArchived}}
@@ -159,12 +169,12 @@
                 {{else if isJoined}}
                   <form method="POST" action="/events/{{_id}}/leave" class="d-inline">
                     <input type="hidden" name="returnTo" value="{{../returnTo}}" />
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Leave Event</button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger">{{> ui-icon name="leave"}} Leave Event</button>
                   </form>
                 {{else if isOpen}}
                   <form method="POST" action="/events/{{_id}}/join" class="d-inline">
                     <input type="hidden" name="returnTo" value="{{../returnTo}}" />
-                    <button type="submit" class="btn btn-sm btn-dlsu">Join Event</button>
+                    <button type="submit" class="btn btn-sm btn-dlsu">{{> ui-icon name="join"}} Join Event</button>
                   </form>
                 {{else}}
                   <button type="button" class="btn btn-sm btn-secondary" disabled>{{status}}</button>
@@ -174,7 +184,7 @@
                   <input type="hidden" name="eventId" value="{{_id}}" />
                   <input type="hidden" name="returnTo" value="{{../returnTo}}" />
                   <button type="submit" class="btn btn-sm btn-outline-dlsu {{#if isBookmarked}}active{{/if}}">
-                    {{#if isBookmarked}}Remove Bookmark{{else}}Bookmark{{/if}}
+                    {{#if isBookmarked}}{{> ui-icon name="unbookmark"}} Remove Bookmark{{else}}{{> ui-icon name="bookmark"}} Bookmark{{/if}}
                   </button>
                 </form>
               {{else}}
@@ -189,7 +199,7 @@
         <div class="card border-0 shadow-sm p-4 text-center text-muted">
           <p class="fw-semibold mb-1">No matching events found.</p>
           <p class="small mb-0">
-            Try clearing one or more filter dropdowns or switching the Event Status filter to "All Statuses (Incl. Archive)".
+            Clear filters or choose All Statuses to include archived events.
           </p>
         </div>
       </div>

@@ -33,6 +33,12 @@ if (production && !sessionSecret) {
 if (production) app.set("trust proxy", 1);
 app.locals.demoMode = demoMode;
 const views = path.join(__dirname, "views");
+const eventCovers = new Map([
+  ["Seminar", "seminar"],
+  ["Workshop", "workshop"],
+  ["Bazaar", "bazaar"],
+  ["Competition", "competition"],
+]);
 app.engine("hbs", engine({
   extname: ".hbs",
   layoutsDir: path.join(views, "layouts"),
@@ -48,6 +54,9 @@ app.engine("hbs", engine({
       return Array.isArray(values) && values.some(function (item) {
         return String(item) === String(value);
       });
+    },
+    eventCover(category) {
+      return `/images/events/${eventCovers.get(category) || "campus-event"}.webp`;
     },
   },
 }));
