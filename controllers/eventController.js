@@ -397,6 +397,8 @@ async function getHomeFeed(req, res, next) {
 
     const activeEligible = decoratedVisible.filter(function (ev) {
       return !ev.isArchived;
+    }).sort(function (a, b) {
+      return a.date.localeCompare(b.date) || a.time.localeCompare(b.time);
     });
     const activeTargeted = activeEligible.filter(function (ev) {
       return !ev.isPublic;
@@ -407,6 +409,8 @@ async function getHomeFeed(req, res, next) {
     });
     const archivedEvents = decoratedVisible.filter(function (ev) {
       return ev.isArchived;
+    }).sort(function (a, b) {
+      return b.date.localeCompare(a.date) || b.time.localeCompare(a.time);
     });
 
     let feedEvents = activeEligible;
