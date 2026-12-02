@@ -1,94 +1,47 @@
-# AnimoEvents — DLSU Campus Events & Activities Hub
+# AnimoEvents
 
-**Course:** CBAPDEV (Web Application Development) — Section X21, Term 1 AY 2026–2027  
-**Department:** Department of Software Technology, College of Computer Studies, De La Salle University  
-**Instructor:** Asst. Prof. Arren Matthew C. Antioquia (`arren.antioquia@dlsu.edu.ph`)
+CBAPDEV X21 · Group 4 · De La Salle University
 
-AnimoEvents is a campus event bulletin board and personal calendar for DLSU Manila and Laguna students, faculty, and accredited organizers. Users can discover public and audience-targeted events, RSVP directly, join event discussion threads, save bookmarks with personal notes, and track their schedule on a monthly calendar.
+AnimoEvents helps students and faculty find Manila and Laguna campus events, RSVP, and save notes or follow host updates. Accredited organizers publish events and choose who can see them. The team provisions organizer accounts after verifying accreditation.
 
-## Group 4 Members & Module Ownership
+## Run Phase 2 locally
 
-- **Arron Baranquil** — Authentication, User Profiles & Validation (`model/User.js`, `controllers/authUserController.js`, `routes/authUserRoutes.js`, `middleware/auth.js`, `middleware/validators.js`, `views/login.hbs`, `views/logout.hbs`, `views/register.hbs`, `views/profile.hbs`, `views/profile-edit.hbs`)
-- **Laurence Benjamin Diaz** — Home Feed, Event CRUD, Lifecycle & Discussion Threads (`model/Event.js`, `model/manilaTime.js`, `controllers/eventController.js`, `routes/eventRoutes.js`, `views/index.hbs`, `views/event-details.hbs`, `views/event-create.hbs`, `views/event-edit.hbs`)
-- **Alaine Carlo Magdaluyo** — Event Search & Filters, RSVP Logic, Calendar & Organizers (`controllers/discoveryController.js`, `controllers/returnPath.js`, `routes/discoveryRoutes.js`, `public/js/main.js`, `views/events.hbs`, `views/calendar.hbs`, `views/organizer.hbs`)
-- **John Michael Sumilang** — Event Bookmarks, Seed Dataset, Layout & Server Setup (`app.js`, `model/db.js`, `model/constants.js`, `model/Bookmark.js`, `model/seedData.js`, `model/seed.js`, `controllers/bookmarkController.js`, `routes/bookmarkRoutes.js`, `views/layouts/main.hbs`, `views/bookmarks.hbs`, `views/about.hbs`)
+Use Node.js 24 LTS and start MongoDB Community Server on `127.0.0.1:27017`. Run these commands from the project root in Windows Command Prompt:
 
----
+```bat
+npm ci
+copy .env.example .env
+npm run seed -- --check
+npm run seed
+npm start
+```
 
-## 1. Local Setup & Running the App
+Keep your existing `.env` if you already have one. The sample settings use `NODE_ENV=development`, `DEMO_MODE=true`, and `mongodb://127.0.0.1:27017/animoevents_demo`. To seed again, choose a new empty database such as `animoevents_demo_review` in `MONGODB_URI`. Terminal variables take precedence over `.env`.
 
-### Prerequisites
+Open [localhost:3000](http://localhost:3000). The seed adds 14 accounts, 12 events, 18 bookmarks, and 61 discussion posts. Use December 2026 in Calendar to see upcoming fixtures. Sign in as a student to RSVP, bookmark an event, and post a reply. Use the organizer account to create or edit an event and publish an official update.
 
-- **Node.js 24 LTS** and npm
-- **MongoDB Community Server** running locally on `127.0.0.1:27017`
+### Local demo accounts
 
-### Steps
+These accounts use `AnimoPass123!` on the local demo database only.
 
-1. Open a terminal in the project root folder and install dependencies:
-   ```bash
-   npm ci
-   ```
+| Role | Email |
+| --- | --- |
+| Undergraduate, CCS/ST | `miguel_tan@dlsu.edu.ph` |
+| Senior High School, STEM | `sophia_sy@dlsu.edu.ph` |
+| Graduate, CCS/IT | `hannah_reyes@dlsu.edu.ph` |
+| Faculty, CCS/ST | `rafael.cruz@dlsu.edu.ph` |
+| LSCS organizer | `lscs@dlsu.edu.ph` |
 
-2. Create a `.env` file by copying `.env.example`:
-   - **Windows Command Prompt:** `copy .env.example .env`
-   - **PowerShell:** `Copy-Item .env.example .env`
-   - **macOS / Linux:** `cp .env.example .env`
+## Team and references
 
-   The default `.env.example` configures a local demo database (`mongodb://127.0.0.1:27017/animoevents_demo`) with `NODE_ENV=development` and `DEMO_MODE=true`.
+| Member | Area |
+| --- | --- |
+| Arron Baranquil | Accounts, profiles, validation |
+| Laurence Benjamin Diaz | Home feed, events, lifecycle, discussion |
+| Alaine Carlo Magdaluyo | Browse, RSVP, calendar, organizer pages |
+| John Michael Sumilang | Bookmarks, seed data, layout, server setup |
 
-3. Check the demo settings, then seed the sample database (14 users, 12 events, 18 bookmarks, and 61 thread posts):
-   ```bash
-   npm run seed -- --check
-   npm run seed
-   ```
-   Seeding requires `NODE_ENV=development`, `DEMO_MODE=true`, and an empty MongoDB database on the local machine. If `animoevents_demo` already contains data, choose a new database name such as `animoevents_demo_review` in `MONGODB_URI`, then rerun both commands. If the preflight reports a different configuration than `.env`, check for variables set in your terminal, which take precedence over `.env`.
-
-4. Start the server:
-   ```bash
-   npm start
-   ```
-
-5. Open `http://localhost:3000` in your browser.
-
----
-
-## 2. Sample Accounts for Testing
-
-All seeded accounts use the demo password `AnimoPass123!`. You can type them manually on `/login` or use the sample account quick-fill list on the Sign In page.
-
-| Role | Email | Suggested Flow to Test |
-| --- | --- | --- |
-| Undergraduate Student (CCS/ST Manila) | `miguel_tan@dlsu.edu.ph` | Search/filter events, RSVP, manage bookmarks, edit profile, view calendar |
-| Senior High School Student (SHS/STEM Manila) | `sophia_sy@dlsu.edu.ph` | Check SHS-eligible targeted events and visibility rules |
-| Graduate Student (CCS/IT Manila) | `hannah_reyes@dlsu.edu.ph` | View graduate-level events (e.g., Graduate Thesis Clinic) |
-| Faculty (CCS/ST Manila) | `rafael.cruz@dlsu.edu.ph` | Browse and join faculty-accessible events |
-| Organizer (LSCS — CCS Manila) | `lscs@dlsu.edu.ph` | Publish a new event, edit event details/status, post official host updates |
-
-### Quick Feature Walkthrough
-
-- **Guest vs. Signed-In Visibility:** Visit `/` and `/events` while signed out to see public university-wide events, then sign in with different student/faculty accounts to verify demographic targeting.
-- **Calendar & Archive:** `/calendar` opens to the current month (Asia/Manila time). Switch to December 2026 to view upcoming seeded events, or check the Completed Archive tab on `/` for past October/November events.
-- **Event Management & RSVP:** Create or edit an event as `lscs@dlsu.edu.ph`, then join, bookmark, and comment as a student account to verify live participant counters and official updates.
-- **Account Lifecycle:** Register a new Student or Faculty account at `/register`, edit your college/department at `/profile/edit` to test grandfathered registrations, and test cascading account deletion at `/profile`.
-
----
-
-## 3. Libraries & References
-
-### NPM Packages & Front-End Libraries
-
-- **express** — Web server and routing framework (`https://expressjs.com/`)
-- **express-handlebars** — Handlebars view engine for layouts, partials, and helpers (`https://www.npmjs.com/package/express-handlebars`)
-- **mongoose** — MongoDB ODM for schemas, validation, and queries (`https://mongoosejs.com/`)
-- **bcrypt** — Password salting and hashing via Mongoose `pre('save')` hooks (`https://www.npmjs.com/package/bcrypt`)
-- **express-session** — Server-side session management (`https://www.npmjs.com/package/express-session`)
-- **express-validator** — Server-side form validation middleware (`https://express-validator.github.io/`)
-- **dotenv** — Environment variable configuration (`https://www.npmjs.com/package/dotenv`)
-- **Bootstrap 5.3.3** — Responsive layout, components, and modals served locally from `node_modules/bootstrap` (`https://getbootstrap.com/`)
-
-### Event Cover Photos
-
-The locally bundled covers use credited DLSU campus photography. See the [photo credits](public/images/events/credits.txt).
+Express handles routes, Handlebars renders views, and Mongoose reads and writes MongoDB. The app also uses `bcrypt`, `express-session`, `express-validator`, `dotenv`, and Bootstrap 5.3.3 with its bundled Popper. See About for package details and [photo credits](public/images/events/credits.txt) for the campus covers.
 
 ### Generative AI Use Disclosure
 
