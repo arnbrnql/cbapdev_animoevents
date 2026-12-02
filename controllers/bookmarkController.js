@@ -1,6 +1,3 @@
-/**
- * Saved Bookmarks & About Page Controller (controllers/bookmarkController.js)
- */
 const mongoose = require("mongoose");
 const Event = require("../model/Event");
 const User = require("../model/User");

@@ -1,7 +1,3 @@
-/**
- * Bookmark Mongoose Schema & Model (model/Bookmark.js)
- * Enforces one bookmark per (user, event) pair and optional personal notes (0-250 chars).
- */
 const mongoose = require("mongoose");
 
 const { getManilaDate } = require("./manilaTime");

@@ -1,6 +1,3 @@
-/**
- * AnimoEvents Institutional Constants, Calendar Bounds & Classification Rules
- */
 const ROLES = ["Student", "Faculty", "Organizer"];
 const MAX_PASSWORD_BYTES = 72;
 const PROFILE_AVATAR_PATTERN = /^\/images\/avatar-u(?:[1-9]|1[0-2])\.svg$/;

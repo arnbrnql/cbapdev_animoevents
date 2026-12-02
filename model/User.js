@@ -1,7 +1,3 @@
-/**
- * User Mongoose Schema & Model (model/User.js)
- * Enforces DLSU institutional affiliation rules and bcrypt password hashing.
- */
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const {

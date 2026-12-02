@@ -1,7 +1,3 @@
-/**
- * Server-Side Request Validation Chains (middleware/validators.js)
- * Uses express-validator to validate and sanitize incoming form payloads.
- */
 const { body, validationResult } = require("express-validator");
 const {
   ACADEMIC_LEVELS,
