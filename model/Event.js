@@ -1,7 +1,3 @@
-/**
- * Event & Embedded Update Mongoose Schema (model/Event.js)
- * Supports 6-state lifecycle, optional endTime, orthogonal audience targeting, and discussion threads.
- */
 const mongoose = require("mongoose");
 const {
   ROLES,

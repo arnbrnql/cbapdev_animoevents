@@ -1,7 +1,3 @@
-/**
- * Mongoose Connection Manager (model/db.js)
- * Connects to local MongoDB or MongoDB Atlas via MONGODB_URI.
- */
 require("dotenv").config();
 const mongoose = require("mongoose");
 

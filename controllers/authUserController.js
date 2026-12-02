@@ -1,6 +1,3 @@
-/**
- * Authentication & User Profile Controller (controllers/authUserController.js)
- */
 const User = require("../model/User");
 const Event = require("../model/Event");
 const Bookmark = require("../model/Bookmark");

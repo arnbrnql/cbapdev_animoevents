@@ -1,7 +1,3 @@
-/**
- * Client-Side Form & UI Interaction Helpers for AnimoEvents (public/js/main.js)
- * Progressive enhancement for college/department selects and audience targeting checkboxes.
- */
 (function () {
   "use strict";
 

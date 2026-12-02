@@ -1,6 +1,3 @@
-/**
- * AnimoEvents Institutional Constants, Calendar Bounds & Classification Rules
- */
 const ROLES = ["Student", "Faculty", "Organizer"];
 
 const STUDENT_ACADEMIC_LEVELS = [

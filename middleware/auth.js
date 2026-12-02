@@ -1,7 +1,3 @@
-/**
- * Authentication Loader & Role-Based Authorization Guards (middleware/auth.js)
- * Loads the active DLSU user with .lean() and enforces Student/Faculty vs. Organizer permissions.
- */
 const mongoose = require("mongoose");
 const User = require("../model/User");
 const Event = require("../model/Event");

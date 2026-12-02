@@ -94,7 +94,7 @@ async function seedDatabase(db) {
   await User.createIndexes();
   await Bookmark.createIndexes();
 
-  // 1. Seed 14 Users via .save() so userSchema.pre('save') hashes passwords with bcrypt
+  // Use save() so the password hook runs for every demo account.
   const userMap = {};
   for (let i = 0; i < usersData.length; i++) {
     const u = usersData[i];
@@ -115,7 +115,6 @@ async function seedDatabase(db) {
     userMap[u.id] = savedUser;
   }
 
-  // 2. Seed 12 Events with resolved ObjectIds and organizerName
   const eventMap = {};
   for (let i = 0; i < eventsData.length; i++) {
     const ev = eventsData[i];
@@ -179,7 +178,6 @@ async function seedDatabase(db) {
     eventMap[ev.id] = savedEvent;
   }
 
-  // 3. Seed 18 Bookmarks with resolved user and event ObjectIds
   for (let i = 0; i < bookmarksData.length; i++) {
     const bm = bookmarksData[i];
     const userDoc = userMap[bm.user];
