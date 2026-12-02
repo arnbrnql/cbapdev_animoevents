@@ -11,6 +11,7 @@ const User = require("./model/User");
 const Bookmark = require("./model/Bookmark");
 const { loadCurrentUser, serializeMutations } = require("./middleware/auth");
 const { finishPendingAccountChanges } = require("./controllers/authUserController");
+const { removeOrphanedBookmarks } = require("./controllers/eventController");
 
 const authUserRoutes = require("./routes/authUserRoutes");
 const eventRoutes = require("./routes/eventRoutes");
@@ -81,7 +82,6 @@ app.use(
   }),
 );
 
-// Serve static assets from public/ and shared constants from model/constants.js
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/vendor/bootstrap.min.css", function (req, res) {
   res.sendFile(require.resolve("bootstrap/dist/css/bootstrap.min.css"));
@@ -93,16 +93,13 @@ app.get("/model/constants.js", function (req, res) {
   res.sendFile(path.join(__dirname, "model", "constants.js"));
 });
 
-// Load the signed-in user from the session.
 app.use(loadCurrentUser);
 
-// Mount modular MVC routes
 app.use("/", authUserRoutes);
 app.use("/", discoveryRoutes);
 app.use("/", bookmarkRoutes);
 app.use("/", eventRoutes);
 
-// 404 handler
 app.use(function (req, res) {
   res.status(404).render("error", {
     title: "Page Not Found — AnimoEvents",
@@ -110,7 +107,6 @@ app.use(function (req, res) {
   });
 });
 
-// Error handler
 app.use(function (err, req, res, next) {
   if (res.headersSent) return next(err);
   if (err.status === 400 || err.status === 413) {
@@ -131,6 +127,7 @@ async function startServer() {
     await connectDB();
     await Promise.all([User.init(), Bookmark.init()]);
     await finishPendingAccountChanges();
+    await removeOrphanedBookmarks();
     const server = app.listen(port, host, function () {
       console.log("AnimoEvents server listening on http://localhost:" + port);
     });

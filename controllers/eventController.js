@@ -1,6 +1,3 @@
-/**
- * Event Posts, Lifecycle & Discussion Thread Controller (controllers/eventController.js)
- */
 const mongoose = require("mongoose");
 const User = require("../model/User");
 const Event = require("../model/Event");
@@ -783,6 +780,29 @@ async function postEventEdit(req, res, next) {
   }
 }
 
+async function removeOrphanedBookmarks() {
+  // A missing event identifies bookmarks left behind by an interrupted deletion.
+  const orphans = Bookmark.aggregate([
+    {
+      $lookup: {
+        from: Event.collection.name,
+        let: { eventId: "$event" },
+        pipeline: [
+          { $match: { $expr: { $eq: ["$_id", "$$eventId"] } } },
+          { $project: { _id: 1 } },
+        ],
+        as: "matchingEvent",
+      },
+    },
+    { $match: { "matchingEvent.0": { $exists: false } } },
+    { $project: { _id: 1 } },
+  ]).cursor({ batchSize: 100 });
+
+  await orphans.eachAsync(function (bookmarks) {
+    return Bookmark.deleteMany({ _id: { $in: bookmarks.map(bookmark => bookmark._id) } });
+  }, { batchSize: 100 });
+}
+
 async function postEventDelete(req, res, next) {
   try {
     const eventId = req.params.id;
@@ -932,6 +952,7 @@ module.exports = {
   getEventEdit,
   postEventEdit,
   postEventDelete,
+  removeOrphanedBookmarks,
   postThreadUpdate,
   postEditThreadUpdate,
   postDeleteThreadUpdate,
