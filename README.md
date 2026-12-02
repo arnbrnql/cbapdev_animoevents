@@ -1,107 +1,67 @@
-# AnimoEvents — DLSU Campus Events & Activities Hub
+# AnimoEvents
 
-**Course:** CBAPDEV (Web Application Development) — Section X21, Term 1 AY 2026–2027  
-**Department:** Department of Software Technology, College of Computer Studies, De La Salle University  
-**Instructor:** Asst. Prof. Arren Matthew C. Antioquia (`arren.antioquia@dlsu.edu.ph`)
+CBAPDEV X21 · Group 4 · De La Salle University
 
-AnimoEvents is a campus event bulletin board and personal calendar for DLSU Manila and Laguna students, faculty, and accredited organizers. Users can discover public and audience-targeted events, RSVP directly, join event discussion threads, save bookmarks with personal notes, and track their schedule on a monthly calendar. Students and faculty can register through the app. The team provisions organizer accounts after verifying accreditation.
+AnimoEvents helps students and faculty find Manila and Laguna campus events, RSVP, and save notes or follow host updates. Accredited organizers publish events and choose who can see them. The team provisions organizer accounts after verifying accreditation.
 
-## Group 4 Members & Module Ownership
+## Run locally
 
-- **Arron Baranquil** — Authentication, User Profiles & Validation (`model/User.js`, `controllers/authUserController.js`, `routes/authUserRoutes.js`, `middleware/auth.js`, `middleware/validators.js`, `views/login.hbs`, `views/logout.hbs`, `views/register.hbs`, `views/profile.hbs`, `views/profile-edit.hbs`)
-- **Laurence Benjamin Diaz** — Home Feed, Event CRUD, Lifecycle & Discussion Threads (`model/Event.js`, `model/manilaTime.js`, `controllers/eventController.js`, `routes/eventRoutes.js`, `views/index.hbs`, `views/event-details.hbs`, `views/event-create.hbs`, `views/event-edit.hbs`)
-- **Alaine Carlo Magdaluyo** — Event Search & Filters, RSVP Logic, Calendar & Organizers (`controllers/discoveryController.js`, `controllers/returnPath.js`, `routes/discoveryRoutes.js`, `public/js/main.js`, `views/events.hbs`, `views/calendar.hbs`, `views/organizer.hbs`)
-- **John Michael Sumilang** — Event Bookmarks, Seed Dataset, Layout & Server Setup (`app.js`, `model/db.js`, `model/constants.js`, `model/Bookmark.js`, `model/seedData.js`, `model/seed.js`, `controllers/bookmarkController.js`, `routes/bookmarkRoutes.js`, `views/layouts/main.hbs`, `views/bookmarks.hbs`, `views/about.hbs`)
+Use Node.js 24 LTS and start MongoDB Community Server on `127.0.0.1:27017`. Run these commands from the project root in Windows Command Prompt:
 
----
+```bat
+npm ci
+copy .env.example .env
+npm run seed -- --check
+npm run seed
+npm start
+```
 
-## 1. Local Setup & Running the App
+Keep your existing `.env` if you already have one. The sample settings use `NODE_ENV=development`, `DEMO_MODE=true`, and `mongodb://127.0.0.1:27017/animoevents_demo`. To seed again, choose a new empty database such as `animoevents_demo_review` in `MONGODB_URI`. Terminal variables take precedence over `.env`.
 
-### Prerequisites
+Open [localhost:3000](http://localhost:3000). The seed adds 14 accounts, 12 events, 18 bookmarks, and 61 discussion posts. Use December 2026 in Calendar to see upcoming fixtures. Sign in as a student to RSVP, bookmark an event, and post a reply. Use the organizer account to create or edit an event and publish an official update.
 
-- **Node.js 24 LTS** and npm
-- **MongoDB Community Server** running locally on `127.0.0.1:27017`
+### Local demo accounts
 
-### Steps
+These accounts use `AnimoPass123!` on the local demo database only.
 
-1. Open a terminal in the project root folder and install dependencies:
-   ```bash
-   npm ci
-   ```
+| Role | Email |
+| --- | --- |
+| Undergraduate, CCS/ST | `miguel_tan@dlsu.edu.ph` |
+| Senior High School, STEM | `sophia_sy@dlsu.edu.ph` |
+| Graduate, CCS/IT | `hannah_reyes@dlsu.edu.ph` |
+| Faculty, CCS/ST | `rafael.cruz@dlsu.edu.ph` |
+| LSCS organizer | `lscs@dlsu.edu.ph` |
 
-2. Create a `.env` file by copying `.env.example`:
-   - **Windows Command Prompt:** `copy .env.example .env`
-   - **PowerShell:** `Copy-Item .env.example .env`
-   - **macOS / Linux:** `cp .env.example .env`
+## Deploy to Render and Atlas
 
-   The default `.env.example` configures a local demo database (`mongodb://127.0.0.1:27017/animoevents_demo`) with `NODE_ENV=development` and `DEMO_MODE=true`.
+Current app: [cbapdev-animoevents.onrender.com](https://cbapdev-animoevents.onrender.com/).
 
-3. Check the demo settings, then seed the sample database (14 users, 12 events, 18 bookmarks, and 61 thread posts):
-   ```bash
-   npm run seed -- --check
-   npm run seed
-   ```
-   Seeding requires `NODE_ENV=development`, `DEMO_MODE=true`, and an empty MongoDB database on the local machine. If `animoevents_demo` already contains data, choose a new database name such as `animoevents_demo_review` in `MONGODB_URI`, then rerun both commands. If the preflight reports a different configuration than `.env`, check for variables set in your terminal, which take precedence over `.env`.
+1. In Atlas, create a database user with `readWrite` access to a dedicated `animoevents_hosted` database. Include that database name in the Atlas driver URI and keep the URI private. [Atlas connection setup](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/)
+2. Seed a new hosted demo database **before** connecting the public service to it. Temporarily allow your workstation IP in Atlas. From a private terminal at the project root, set `NODE_ENV=production`, `DEMO_MODE=false`, the Atlas `MONGODB_URI`, and three distinct passwords of 20–72 UTF-8 bytes in `HOSTED_STUDENT_PASSWORD`, `HOSTED_FACULTY_PASSWORD`, and `HOSTED_ORGANIZER_PASSWORD`. Run `npm run seed:hosted -- --check`, then `npm run seed:hosted`. This step is only for a new empty database. Remove the seed variables and the temporary Atlas IP rule when done.
+3. Configure the existing Render web service to build with `npm ci` and start with `npm start`. Use Node 24, health check `/healthz`, and one service instance. Add the Render outbound IP ranges to Atlas. The repo also has `render.yaml` for setting up a new Blueprint service. [Render web services](https://render.com/docs/web-services) · [Outbound IP ranges](https://render.com/docs/outbound-ip-addresses)
 
-4. Start the server:
-   ```bash
-   npm start
-   ```
+| Render setting | Value |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `DEMO_MODE` | `false` |
+| `MONGODB_URI` | The dedicated Atlas driver URI |
+| `SESSION_SECRET` | A stable random secret of at least 32 characters. Keep the existing secret during routine releases. |
+| `PORT`, `HOST` | Let Render supply `PORT`. With `HOST` unset, the app binds to `0.0.0.0`. |
 
-5. Open `http://localhost:3000` in your browser.
+Production uses HTTPS-only session cookies and saves sessions in Atlas. Pages, assets, and forms share one origin. Leave hosted seed passwords off the Render service. The three hosted demo accounts are Miguel, Rafael, and LSCS. Share their private passwords with authorized testers only.
 
----
+After deployment, check `/healthz`, load the public event directory, and sign in with each hosted role. Check that a temporary demo record and a signed-in session survive a restart. Remove the temporary record after testing. Submit the GitHub and live app links in AnimoSpace.
 
-## 2. Sample Accounts for Testing
+## Team and references
 
-All seeded accounts use the demo password `AnimoPass123!`. You can type them manually on `/login` or use the sample account quick-fill list on the Sign In page.
+| Member | Area |
+| --- | --- |
+| Arron Baranquil | Accounts, profiles, validation, Atlas and Render deployment |
+| Laurence Benjamin Diaz | Home feed, events, lifecycle, discussion |
+| Alaine Carlo Magdaluyo | Browse, RSVP, calendar, organizer pages |
+| John Michael Sumilang | Bookmarks, seed data, layout, server setup |
 
-| Role | Email | Suggested Flow to Test |
-| --- | --- | --- |
-| Undergraduate Student (CCS/ST Manila) | `miguel_tan@dlsu.edu.ph` | Search/filter events, RSVP, manage bookmarks, edit profile, view calendar |
-| Senior High School Student (SHS/STEM Manila) | `sophia_sy@dlsu.edu.ph` | Check SHS-eligible targeted events and visibility rules |
-| Graduate Student (CCS/IT Manila) | `hannah_reyes@dlsu.edu.ph` | View graduate-level events (e.g., Graduate Thesis Clinic) |
-| Faculty (CCS/ST Manila) | `rafael.cruz@dlsu.edu.ph` | Browse and join faculty-accessible events |
-| Organizer (LSCS — CCS Manila) | `lscs@dlsu.edu.ph` | Publish a new event, edit event details/status, post official host updates |
-
-### Quick Feature Walkthrough
-
-- **Guest vs. Signed-In Visibility:** Visit `/` and `/events` while signed out to see public university-wide events, then sign in with different student/faculty accounts to verify demographic targeting.
-- **Calendar & Archive:** `/calendar` opens to the current month (Asia/Manila time). Switch to December 2026 to view upcoming seeded events, or check the Completed Archive tab on `/` for past October/November events.
-- **Event Management & RSVP:** Create or edit an event as `lscs@dlsu.edu.ph`, then join, bookmark, and comment as a student account to verify live participant counters and official updates.
-- **Account Lifecycle:** Register a new Student or Faculty account at `/register`, edit your college/department at `/profile/edit` to test grandfathered registrations, and test cascading account deletion at `/profile`.
-
----
-
-## 3. Deploy to Render with MongoDB Atlas
-
-1. Create an Atlas database user with `readWrite` access to a dedicated `animoevents_hosted` database. Use the Atlas driver URI and include the database name before the query string. Keep the URI in Render's environment settings. [Atlas connection setup](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/)
-2. Connect the official GitHub repository to Render and create a Blueprint from `render.yaml` on `main`. The service uses Node.js 24, `npm ci` to build, `npm start` to launch, and `/healthz` for readiness. Provide `MONGODB_URI` when prompted. In Atlas, allow the Render service's outbound IP ranges. [Render web services](https://render.com/docs/web-services) · [Render outbound IP ranges](https://render.com/docs/outbound-ip-addresses)
-3. To load sample data, temporarily allow your workstation IP in Atlas. In a private terminal at the project root, set `NODE_ENV=production`, `DEMO_MODE=false`, the dedicated Atlas `MONGODB_URI`, and three distinct private passwords in `HOSTED_STUDENT_PASSWORD`, `HOSTED_FACULTY_PASSWORD`, and `HOSTED_ORGANIZER_PASSWORD`. Use 20–72 UTF-8 bytes per password. Run `npm run seed:hosted -- --check`, then `npm run seed:hosted`. Run this once against an empty database. Remove the seed variables and the workstation access rule afterward. Keep the sample login credentials private with the group and instructor.
-4. Open the Render HTTPS URL once the deployment is live. Check `/healthz`, the public event directory, and login as the hosted student, faculty, and organizer. Use `miguel_tan@dlsu.edu.ph`, `rafael.cruz@dlsu.edu.ph`, and `lscs@dlsu.edu.ph` with their corresponding private passwords. Verify sign-out, then check that session and data persistence survive a Render restart. Free services can take time to wake after inactivity. [Render free instance behavior](https://render.com/docs/free)
-5. Submit the official GitHub URL and the verified HTTPS live URL in AnimoSpace. The ZIP is a source snapshot for the team.
-
-Render generates a stable `SESSION_SECRET`. Production stores sessions in MongoDB, uses HTTPS-only session cookies, and disables local demo sign-in shortcuts. Keep the service on one instance so the in-process queue can serialize overlapping writes that span more than one collection.
-
----
-
-## 4. Libraries & References
-
-### NPM Packages & Front-End Libraries
-
-- **express** — Web server and routing framework (`https://expressjs.com/`)
-- **express-handlebars** — Handlebars view engine for layouts, partials, and helpers (`https://www.npmjs.com/package/express-handlebars`)
-- **mongoose** — MongoDB ODM for schemas, validation, and queries (`https://mongoosejs.com/`)
-- **bcrypt** — Password salting and hashing via Mongoose `pre('save')` hooks (`https://www.npmjs.com/package/bcrypt`)
-- **express-session** — Server-side session management (`https://www.npmjs.com/package/express-session`)
-- **connect-mongo** — MongoDB-backed session storage for the hosted app (`https://www.npmjs.com/package/connect-mongo`)
-- **express-validator** — Server-side form validation middleware (`https://express-validator.github.io/`)
-- **dotenv** — Environment variable configuration (`https://www.npmjs.com/package/dotenv`)
-- **Bootstrap 5.3.3** — Responsive layout, components, and modals served locally from `node_modules/bootstrap` (`https://getbootstrap.com/`)
-
-### Event Cover Photos
-
-The locally bundled covers use credited DLSU campus photography. See the [photo credits](public/images/events/credits.txt).
+Express handles routes, Handlebars renders views, and Mongoose reads and writes MongoDB. Production sessions use `connect-mongo`. The app also uses `bcrypt`, `express-session`, `express-validator`, `dotenv`, and Bootstrap 5.3.3 with its bundled Popper. See About for package details and [photo credits](public/images/events/credits.txt) for the campus covers.
 
 ### Generative AI Use Disclosure
 
