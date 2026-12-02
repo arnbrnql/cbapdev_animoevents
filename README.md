@@ -88,13 +88,7 @@ All seeded accounts use the demo password `AnimoPass123!`. You can type them man
 
 ### Event Cover Photos
 
-The covers are bundled locally and licensed under the [Unsplash License](https://unsplash.com/license).
-
-- Seminar — [Changbok Ko](https://unsplash.com/photos/F8t2VGnI47I)
-- Workshop — [MJ Duford](https://unsplash.com/photos/45u1mboQtQE)
-- Bazaar — [Paul Calvo](https://unsplash.com/photos/NEJ0BvtZkis)
-- Competition — [VD Photography](https://unsplash.com/photos/DXjF4CxuaTg)
-- General Assembly and default — [Fan xuanke](https://unsplash.com/photos/kcshd7TQ3u0)
+The locally bundled covers use credited DLSU campus photography. See the [photo credits](public/images/events/credits.txt).
 
 ### Generative AI Use Disclosure
 
